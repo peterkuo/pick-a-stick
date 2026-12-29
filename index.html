@@ -4,19 +4,49 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pick-a-stick — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="apple-mobile-web-app-title" content="Pick a Stick">
+  <meta name="description" content="Pick a Stick — tactile offline bamboo cylinder draw tool for classroom roll calls, Q&A topics, and raffles with or without replacement.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pick-a-stick">
-  <meta property="og:description" content="pick-a-stick — a simple offline counter for phones, tablets and desktops.">
-  <title>pick-a-stick</title>
+  <meta property="og:title" content="Pick a Stick">
+  <meta property="og:description" content="Tactile offline bamboo cylinder draw tool for classroom roll calls, Q&A topics, and raffles with or without replacement.">
+  <title>Pick a Stick</title>
+  <script>
+    (() => {
+      const supported = ['en','zh-TW','zh-CN','ja','ko','es','pt','fr','de','it','ru','tr','ar','hi','bn','id','vi','th'];
+      function match(tag) {
+        if (!tag) return '';
+        const parts = String(tag).toLowerCase().replace(/_/g, '-').split('-');
+        const base = parts[0];
+        if (base === 'zh') {
+          if (parts.includes('hant')) return 'zh-TW';
+          if (parts.includes('hans')) return 'zh-CN';
+          return parts.some(p => p === 'tw' || p === 'hk' || p === 'mo') ? 'zh-TW' : 'zh-CN';
+        }
+        return supported.includes(base) ? base : '';
+      }
+      let code = '';
+      try { code = match(new URLSearchParams(location.search).get('lang')); } catch {}
+      if (!code) { try { code = match(localStorage.getItem('pick-a-stick.language')); } catch {} }
+      if (!code) {
+        try {
+          const primary = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          code = match(primary);
+        } catch {}
+      }
+      code = code || 'en';
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    })();
+  </script>
   <!-- web:head -->
-  <link rel="manifest" href="./manifest.webmanifest">
+  <link id="manifestLink" rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icons/app-192.png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./stick-core.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
   <script defer src="./download.js"></script>
@@ -24,21 +54,170 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">pick-a-stick</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <strong id="appTitle" data-text="appName">Pick a Stick</strong>
+        <span class="byline" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="share" type="button" class="icon-text-btn" data-role="share" aria-label="Share">
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">
+            <path d="M13 4.5a2.2 2.2 0 1 0 0 .01M5.5 10a2.2 2.2 0 1 0 0 .01M13 15.5a2.2 2.2 0 1 0 0 .01M7.4 8.9l3.8-2.2M7.4 11.1l3.8 2.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="help" type="button" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <noscript>
+      <p class="noscript-banner">JavaScript is required to draw sticks locally in your browser.</p>
+    </noscript>
+
+    <div class="workspace">
+      <section class="panel cylinder-panel" aria-labelledby="poolSummary">
+        <div class="status-bar">
+          <span id="poolSummary" class="summary-meta">—</span>
+          <div class="status-actions">
+            <button id="undoDrawBtn" type="button" class="ghost-btn compact-ghost" data-text="undoDraw" hidden>Undo</button>
+            <button id="refillBtn" type="button" class="ghost-btn compact-ghost" data-text="refillTube" hidden>Refill</button>
+          </div>
+        </div>
+
+        <div class="cylinder-stage">
+          <div class="svg-wrap">
+            <svg id="cylinderSvg" viewBox="0 0 200 184" width="160" height="148" aria-hidden="true" focusable="false">
+              <!-- Cylinder back lip -->
+              <ellipse cx="100" cy="82" rx="48" ry="11.5" fill="#4f3920"/>
+              <!-- Remaining sticks bundle inside cylinder -->
+              <g id="sticksBundleGroup"></g>
+              <!-- Rising drawn stick -->
+              <g id="activeStickGroup" class="active-stick" hidden>
+                <rect x="91" y="12" width="18" height="78" rx="4.5" fill="#efe1c4" stroke="#8f6b3e" stroke-width="1.3"/>
+                <rect x="91" y="12" width="18" height="16" rx="3.5" fill="#b34332"/>
+                <line x1="100" y1="33" x2="100" y2="74" stroke="#c8ad80" stroke-width="1.1" stroke-linecap="round"/>
+              </g>
+              <!-- Bamboo cylinder front wall -->
+              <path d="M52 82 C52 89, 148 89, 148 82 L144 162 C144 171, 56 171, 56 162 Z" fill="#c79e63" stroke="#7d5c32" stroke-width="1.6"/>
+              <!-- Right side warm shading -->
+              <path d="M120 87 C134 86.5, 145 84.5, 148 82 L144 162 C144 166.5, 132 169, 118 169.5 Z" fill="#b3894e" opacity="0.55"/>
+              <!-- Bamboo node rings -->
+              <path d="M53.5 110 C53.5 116.5, 146.5 116.5, 146.5 110" fill="none" stroke="#8d6839" stroke-width="2.4"/>
+              <path d="M55 140 C55 146.5, 145 146.5, 145 140" fill="none" stroke="#8d6839" stroke-width="2.4"/>
+              <!-- Cylinder front lip highlight -->
+              <path d="M52 82 C52 89, 148 89, 148 82" fill="none" stroke="#7d5c32" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div id="drawnCard" class="drawn-card" aria-live="polite">
+            <span id="drawStepMeta" class="draw-step-meta" data-text="readyToDraw">Ready to draw</span>
+            <strong id="drawnValue" class="drawn-value">—</strong>
+          </div>
+        </div>
+
+        <div id="emptyCylinderBox" class="empty-cylinder-box" hidden>
+          <span id="emptyCylinderMsg" class="empty-cylinder-msg"></span>
+          <button id="quickRefillBtn" type="button" class="secondary-btn compact-refill" data-text="refillAllNow">Put all sticks back</button>
+        </div>
+
+        <p id="validationMsg" class="validation-msg" role="alert" hidden></p>
+
+        <div class="primary-actions">
+          <button id="drawBtn" type="button" class="primary-btn">
+            <span data-text="drawNow">Draw a stick</span>
+            <kbd class="key-hint" dir="ltr">Space</kbd>
+          </button>
+        </div>
+
+        <div id="drawnTrayWrap" class="drawn-tray-wrap" hidden>
+          <div class="tray-head">
+            <span id="trayTitle" class="tray-title" data-text="drawnHistoryTitle">Drawn sticks</span>
+            <span id="trayCountBadge" class="count-meta" dir="ltr">0</span>
+          </div>
+          <ol id="drawnHistoryList" class="drawn-history-list"></ol>
+        </div>
+
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <label for="manualCopyArea" data-text="manualCopyHint">Select and copy manually:</label>
+          <textarea id="manualCopyArea" rows="3" readonly></textarea>
+        </div>
+
+        <div class="utility-actions">
+          <button id="copyHistoryBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="7" y="7" width="9.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+            </svg>
+            <span data-text="copyHistory">Copy drawn</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel control-panel" aria-label="Cylinder settings">
+        <div class="toggle-row top-toggle">
+          <label for="noRepeatToggle" data-text="noRepeatLabel">Set aside drawn stick (no repeat)</label>
+          <input id="noRepeatToggle" type="checkbox" class="switch-input" checked>
+        </div>
+
+        <div id="poolModeGroup" class="full-seg" role="radiogroup" aria-label="Stick type">
+          <button id="modeListBtn" type="button" role="radio" aria-checked="true" class="seg-btn" data-mode="list" data-text="modeList">Text sticks</button>
+          <button id="modeNumbersBtn" type="button" role="radio" aria-checked="false" class="seg-btn" data-mode="numbers" data-text="modeNumbers">Numbered 1..N</button>
+        </div>
+
+        <div id="listModePane" class="mode-pane">
+          <div class="input-head">
+            <label for="sticksInput" data-text="sticksListLabel">Sticks in cylinder (one per line)</label>
+            <span id="stickCountBadge" class="count-meta" dir="ltr">12</span>
+          </div>
+
+          <div id="presetGroup" class="preset-row" role="group" aria-label="Sample stick sets">
+            <button id="presetRollCall" type="button" class="chip-btn is-active" data-sample="rollcall" data-text="presetRollCall">Roll call</button>
+            <button id="presetTopics" type="button" class="chip-btn" data-sample="topics" data-text="presetTopics">Topics</button>
+            <button id="presetPrizes" type="button" class="chip-btn" data-sample="prizes" data-text="presetPrizes">Raffle</button>
+          </div>
+
+          <div class="field">
+            <textarea id="sticksInput" rows="7" spellcheck="false"></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button id="clearPoolBtn" type="button" class="ghost-btn" data-text="clearList">Clear</button>
+            <button id="undoPoolBtn" type="button" class="ghost-btn" data-text="undo" hidden>Undo</button>
+          </div>
+        </div>
+
+        <div id="numbersModePane" class="mode-pane" hidden>
+          <div class="number-head">
+            <label for="stickCountInput" data-text="numberPoolLabel">Total numbered sticks (1 to N)</label>
+          </div>
+
+          <div class="quick-nums" role="group" id="quickCountGroup" aria-label="Quick counts">
+            <button id="qCount10" type="button" class="chip-btn" data-count="10" dir="ltr">10</button>
+            <button id="qCount20" type="button" class="chip-btn" data-count="20" dir="ltr">20</button>
+            <button id="qCount30" type="button" class="chip-btn is-active" data-count="30" dir="ltr">30</button>
+            <button id="qCount40" type="button" class="chip-btn" data-count="40" dir="ltr">40</button>
+            <button id="qCount50" type="button" class="chip-btn" data-count="50" dir="ltr">50</button>
+          </div>
+
+          <div class="stepper-row" dir="ltr">
+            <button id="countDec" type="button" class="step-btn" aria-label="−">−</button>
+            <input id="stickCountInput" type="text" inputmode="numeric" value="30" autocomplete="off">
+            <button id="countInc" type="button" class="step-btn" aria-label="+">+</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -46,7 +225,7 @@
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <p class="guide-intro" data-text="guideIntro">Draws sticks one by one locally using unbiased Web Crypto rejection sampling, supporting without-replacement classroom roll calls, undo, and numbered pools.</p>
     <!-- web:install -->
     <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
     <p data-text="browserUpdates"></p>

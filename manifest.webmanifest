@@ -1,12 +1,14 @@
 {
-  "name": "pick-a-stick",
-  "short_name": "pick-a-stick",
+  "name": "Pick a Stick",
+  "short_name": "Pick a Stick",
   "lang": "en",
+  "dir": "ltr",
+  "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f4f1ea",
+  "theme_color": "#f4f1ea",
   "icons": [
     {
       "src": "./icons/app-192.png",

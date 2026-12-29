@@ -4,103 +4,886 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="pick-a-stick — a simple offline counter for phones, tablets and desktops.">
+  <meta name="theme-color" content="#f4f1ea">
+  <meta name="apple-mobile-web-app-title" content="Pick a Stick">
+  <meta name="description" content="Pick a Stick — tactile offline bamboo cylinder draw tool for classroom roll calls, Q&A topics, and raffles with or without replacement.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="pick-a-stick">
-  <meta property="og:description" content="pick-a-stick — a simple offline counter for phones, tablets and desktops.">
-  <title>pick-a-stick</title>
+  <meta property="og:title" content="Pick a Stick">
+  <meta property="og:description" content="Tactile offline bamboo cylinder draw tool for classroom roll calls, Q&A topics, and raffles with or without replacement.">
+  <title>Pick a Stick</title>
+  <script>
+    (() => {
+      const supported = ['en','zh-TW','zh-CN','ja','ko','es','pt','fr','de','it','ru','tr','ar','hi','bn','id','vi','th'];
+      function match(tag) {
+        if (!tag) return '';
+        const parts = String(tag).toLowerCase().replace(/_/g, '-').split('-');
+        const base = parts[0];
+        if (base === 'zh') {
+          if (parts.includes('hant')) return 'zh-TW';
+          if (parts.includes('hans')) return 'zh-CN';
+          return parts.some(p => p === 'tw' || p === 'hk' || p === 'mo') ? 'zh-TW' : 'zh-CN';
+        }
+        return supported.includes(base) ? base : '';
+      }
+      let code = '';
+      try { code = match(new URLSearchParams(location.search).get('lang')); } catch {}
+      if (!code) { try { code = match(localStorage.getItem('pick-a-stick.language')); } catch {} }
+      if (!code) {
+        try {
+          const primary = (navigator.languages && navigator.languages[0]) || navigator.language || '';
+          code = match(primary);
+        } catch {}
+      }
+      code = code || 'en';
+      document.documentElement.lang = code;
+      document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    })();
+  </script>
   <meta name="robots" content="noindex">
   <style>
-:root { --bg:#f5f3ec; --surface:#fffef9; --ink:#2c382f; --accent:#345747; --line:#e5e5dc; --radius:12px; --tap-min:44px; font: 100%/1.5 system-ui,sans-serif; background:var(--bg); color:var(--ink) }
-* { box-sizing:border-box }
-[hidden] { display: none !important; }
-/* Keep the backdrop full-bleed and the header below the upper blur. */
-:root { --top-gap: 40px }
+:root {
+  --bg: #f4f1ea;
+  --surface: #fffef9;
+  --surface-alt: #efece3;
+  --ink: #242b25;
+  --muted: #5b635c;
+  --accent: #355343;
+  --accent-ink: #ffffff;
+  --vermilion: #a63d2f;
+  --line: #dedbd0;
+  --line-strong: #c8c4b6;
+  --danger: #8e2d26;
+  --danger-bg: #fbeeea;
+  --warn-bg: #f8f2e4;
+  --warn-border: #dfcba3;
+  --radius: 14px;
+  --top-gap: 40px;
+  font: 100%/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px,6svh,72px) }
+  :root { --top-gap: clamp(40px, 5svh, 52px); }
 }
 @media (max-width: 600px) {
-  :root { --top-gap: 12px }
+  :root { --top-gap: 12px; }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 6px; }
 }
-body { margin:0; padding:calc(env(safe-area-inset-top,0px) + var(--top-gap)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left)); min-height:100vh; min-height:100dvh; display:grid; justify-items:center }
-main { width:min(100%,44rem); min-width:0; display:grid; grid-template-rows:auto 1fr auto auto; gap:clamp(10px,2vh,24px) }
-header,form,section { display:flex; gap:10px; align-items:center; justify-content:space-between }
-strong { overflow-wrap:anywhere }
-header small { margin-inline-end:auto; user-select:text; -webkit-user-select:text; pointer-events:auto; white-space:nowrap }
-button,select,#offline { min-width:44px; min-height:46px; font:inherit; border:0; border-radius:12px; background:#e5e5dc; color:inherit; padding:8px; cursor:pointer; touch-action:manipulation }
-select { max-width:35%; font-size:1rem }
-#language { min-width:min(7.4rem,100%); max-width:100%; white-space:nowrap }
-.lang-row { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-top:.75rem }
-.lang-row label { font-weight:600; flex:0 0 auto }
-.lang-row #language { flex:1 1 auto; min-width:min(7.4rem,100%); max-width:100% }
-button:active { filter:brightness(.88) }
-:focus-visible { outline:3px solid #246454; outline-offset:2px }
-output { place-self:center; font:500 clamp(2rem,14vmin,7rem)/1.2 system-ui; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; max-width:100% }
-section button { flex:1; font-size:2.5rem; min-height:clamp(64px,17vh,160px) }
-#add { background:#345747; color:white }
-dialog { color:inherit; width:min(92vw,28rem); max-height:86dvh; overflow:auto; border:0; border-radius:18px; background:#fffef9; padding:20px }
-dialog::backdrop { background:#262d294d }
-h2 { margin:0 }
-h3 { margin-bottom:.25rem }
-p { margin-top:.25rem }
-#share { display:block; width:100%; margin-top:.75rem; background:var(--line,#e5e5dc); overflow-wrap:anywhere }
-#offline { display:block; margin-top:1rem; text-align:center }
-footer { border-top:1px solid #d3d3c9; margin-top:1.5rem; padding-top:1rem; font-size:.92rem }
-.footer-links { display:flex; flex-direction:column; align-items:flex-start; gap:.25rem }
-.footer-links a { min-height:44px; display:inline-flex; align-items:center }
-footer a,summary { color:#345747; cursor:pointer }
-pre { white-space:pre-wrap; overflow-wrap:anywhere }
 
-#update[hidden] { display: none }
-#update { max-width:100%; padding:8px 12px; border-radius:10px; background:#e5e5dc; overflow-wrap:anywhere }
-#update:disabled { opacity:.6 }
-#updateStatus:not(:empty) { display:block; margin-block:6px; font-size:.94rem }
-#offline { overflow-wrap:anywhere }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
-/* Keep the release chooser inside Help. Allow long labels and large text. */
-#versions { margin-block:1rem; border-block:1px solid var(--line,#d3d3c9); overflow-wrap:anywhere }
-#versions summary { display:list-item; margin:0; padding-block:12px; min-height:46px; font-weight:600; cursor:pointer }
-#versions[open] { padding-bottom:10px }
-#versions p { margin:6px 0 12px; font-size:.94rem; line-height:1.5 }
-.current-version { font-weight:600 }
-#pastVersions { list-style:none; padding:0; margin:0 }
-#pastVersions li { display:flex; align-items:center; gap:6px; padding:8px 0; border-top:1px solid var(--line,#d3d3c9); flex-wrap:wrap }
-#pastVersions div { flex:1 0 6rem; font-weight:600; font-variant-numeric:tabular-nums }
-#pastVersions time { display:block; font-weight:400; font-size:.85rem; color:var(--soft,inherit) }
-#pastVersions a,#allVersions { display:flex; align-items:center; justify-content:center; font:inherit; color:inherit; background:var(--line,#e5e5dc); text-decoration:none; padding:8px 12px; border-radius:12px; min-width:48px; min-height:44px; text-align:center; touch-action:manipulation }
-#pastVersions span { display:flex; flex-wrap:wrap; gap:6px; flex:2 0 max-content; max-width:100% }
-#pastVersions a { flex:1 0 auto; min-width:4rem; max-width:100%; overflow-wrap:break-word }
-#allVersions { width:100%; margin-top:4px; cursor:pointer }
-#versions [hidden] { display:none }
-#versions :focus-visible { outline:2px solid currentColor; outline-offset:-2px }
-#pastVersions a:active { opacity:.72 }
-#toast { display:none; position:fixed; inset:max(14px,env(safe-area-inset-top,0px)) auto auto 50%; transform:translateX(-50%); margin:0; padding:10px 16px; border:0; border-radius:999px; background:var(--ink); color:var(--surface); font-size:.94rem; max-width:min(92vw,24rem); text-align:center; box-shadow:0 6px 20px #0003; pointer-events:none; opacity:0; transition:opacity .18s ease }
-#toast:popover-open, #toast.show { display:block; opacity:1 }
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap))
+           max(14px, env(safe-area-inset-right))
+           max(14px, env(safe-area-inset-bottom))
+           max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.app-shell {
+  width: min(100%, 72rem);
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 46px;
+  max-height: 54px;
+}
+
+.brand-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  flex: 1 1 auto;
+  overflow: hidden;
+}
+
+#appTitle {
+  font-size: clamp(1.02rem, 2.2vw, 1.24rem);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.byline {
+  font-size: 0.78rem;
+  color: var(--muted);
+  white-space: nowrap;
+  user-select: text;
+  -webkit-user-select: text;
+  flex: 0 0 auto;
+}
+
+@media (max-width: 440px) {
+  .brand-wrap { flex-direction: column; gap: 0; line-height: 1.18; }
+  #appTitle { font-size: 0.98rem; max-width: 100%; }
+  .byline { font-size: 0.72rem; }
+}
+
+.top-actions { display: flex; align-items: center; gap: 6px; flex: 0 0 auto; }
+
+.noscript-banner {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  color: var(--danger);
+  font-size: 0.92rem;
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.28fr) minmax(310px, 1fr);
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 880px) {
+  .workspace { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  body {
+    padding-top: calc(env(safe-area-inset-top, 0px) + var(--top-gap));
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .app-shell { gap: 6px; }
+  .topbar { min-height: 44px; max-height: 46px; }
+  .workspace { grid-template-columns: minmax(0, 1.18fr) minmax(265px, 1fr); gap: 10px; }
+  .panel { padding: 8px 11px; }
+  .cylinder-panel, .control-panel { gap: 6px; }
+}
+
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 15px;
+  min-width: 0;
+  box-shadow: 0 1px 2px rgba(36, 43, 37, 0.04);
+}
+
+@media (max-width: 600px) {
+  .panel { padding: 12px; }
+}
+
+button, select, input, textarea, #offline { font: inherit; color: inherit; }
+
+button, #offline {
+  min-width: 44px;
+  min-height: 44px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  background: var(--surface-alt);
+  padding: 8px 13px;
+  cursor: pointer;
+  touch-action: manipulation;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+button:hover:not(:disabled) { border-color: var(--line-strong); }
+button:active:not(:disabled) { filter: brightness(0.93); }
+button:disabled { opacity: 0.46; cursor: not-allowed; }
+:focus-visible { outline: 2.5px solid #246454; outline-offset: 2px; }
+
+.icon-text-btn { padding: 8px 12px; font-size: 0.9rem; background: var(--surface); border-color: var(--line); }
+@media (max-width: 380px) { .icon-text-btn span { display: none; } }
+
+.help-btn { width: 44px; padding: 0; background: var(--surface); border-color: var(--line); font-size: 1.05rem; }
+
+/* Cylinder Panel */
+.cylinder-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  flex-wrap: wrap;
+}
+
+.summary-meta {
+  font-size: 0.88rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.status-actions { display: flex; align-items: center; gap: 6px; }
+.compact-ghost { padding: 4px 10px; font-size: 0.82rem; }
+
+.cylinder-stage {
+  display: grid;
+  grid-template-columns: 168px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  background: #f9f7f1;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+
+@media (max-width: 520px) {
+  .cylinder-stage {
+    grid-template-columns: 128px minmax(0, 1fr);
+    padding: 9px 10px;
+    gap: 10px;
+  }
+  #cylinderSvg {
+    width: 124px;
+    height: 115px;
+  }
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .cylinder-stage {
+    grid-template-columns: 108px minmax(0, 1fr);
+    padding: 6px 10px;
+    gap: 10px;
+  }
+  #cylinderSvg {
+    width: 102px;
+    height: 94px;
+  }
+}
+
+.svg-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.active-stick {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.active-stick.is-lowered {
+  transition: none;
+  transform: translateY(24px);
+}
+
+.drawn-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-inline-start: 4px solid var(--vermilion);
+  border-radius: 11px;
+  padding: 14px 14px;
+  min-width: 0;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+}
+
+@media (max-width: 520px) {
+  .drawn-card { min-height: 90px; padding: 11px 12px; }
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .drawn-card { min-height: 76px; padding: 8px 11px; gap: 3px; }
+}
+
+.draw-step-meta {
+  font-size: 0.78rem;
+  font-weight: 650;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.drawn-value {
+  font-size: clamp(1.22rem, 3vw, 1.65rem);
+  font-weight: 750;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-cylinder-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+}
+
+.empty-cylinder-msg {
+  font-size: 0.86rem;
+  font-weight: 650;
+  color: #6b4b1e;
+}
+
+.compact-refill {
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  background: var(--surface);
+  border-color: var(--warn-border);
+}
+
+.validation-msg {
+  margin: 0;
+  padding: 9px 12px;
+  border-radius: 10px;
+  background: var(--danger-bg);
+  border: 1px solid #e5bcb6;
+  color: var(--danger);
+  font-size: 0.87rem;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.primary-actions { display: flex; gap: 8px; }
+.primary-btn {
+  flex: 1 1 auto;
+  min-height: 50px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 1.03rem;
+  border-radius: 12px;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .primary-btn { min-height: 44px; }
+}
+
+.key-hint {
+  font-size: 0.74rem;
+  font-weight: 500;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+}
+@media (hover: none), (max-width: 720px) { .key-hint { display: none; } }
+
+.drawn-tray-wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  background: #f9f7f1;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+
+.tray-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tray-title {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--muted);
+}
+
+.drawn-history-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 128px;
+  overflow: auto;
+}
+
+@media (min-width: 700px) and (max-height: 500px) {
+  .drawn-history-list { max-height: 56px; }
+}
+
+.drawn-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 0.85rem;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+}
+
+.drawn-chip-num {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--vermilion);
+  flex: 0 0 auto;
+}
+
+.drawn-chip-label {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.manual-copy-box { display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
+.manual-copy-box label { font-size: 0.82rem; color: var(--danger); font-weight: 600; }
+
+.utility-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.secondary-btn { background: var(--surface-alt); border-color: var(--line); font-size: 0.92rem; }
+.ghost-btn { background: transparent; border-color: var(--line); font-size: 0.84rem; padding: 6px 11px; }
+
+/* Control Panel (R170 strictly enforced) */
+.control-panel { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; }
+
+.top-toggle {
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--line);
+}
+
+.full-seg {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  background: var(--surface-alt);
+  padding: 3px;
+  border-radius: 11px;
+}
+
+.seg-btn {
+  min-height: 44px;
+  border-radius: 9px;
+  font-size: 0.86rem;
+  background: transparent;
+  color: var(--muted);
+}
+
+.seg-btn[aria-checked="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
+.mode-pane {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+
+.input-head, .number-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.input-head label, .number-head label, .toggle-row label {
+  font-size: 0.86rem;
+  font-weight: 650;
+}
+
+.count-meta {
+  font-size: 0.8rem;
+  font-weight: 650;
+  color: var(--muted);
+  background: var(--surface-alt);
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.quick-nums {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 5px;
+}
+
+.chip-btn {
+  min-height: 44px;
+  min-width: 44px;
+  padding: 6px 6px;
+  background: var(--surface-alt);
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  font-size: 0.83rem;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.chip-btn.is-active {
+  background: #e3ebe6;
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.stepper-row { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.stepper-row input {
+  flex: 1 1 0%;
+  width: 0;
+  min-width: 0;
+  min-height: 44px;
+  text-align: center;
+  font-weight: 650;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 1rem;
+  font-variant-numeric: tabular-nums;
+}
+.step-btn { flex: 0 0 48px; width: 48px; height: 44px; font-size: 1.25rem; padding: 0; border-color: var(--line); }
+
+.field { display: grid; grid-template-columns: minmax(0, 1fr); gap: 5px; min-width: 0; }
+
+textarea, select {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  background: var(--surface);
+  font-size: 0.94rem;
+  line-height: 1.42;
+}
+
+textarea { resize: vertical; min-height: 120px; }
+@media (max-width: 600px) { textarea { min-height: 96px; } }
+@media (min-width: 700px) and (max-height: 500px) { textarea { min-height: 74px; } }
+
+input[aria-invalid="true"], textarea[aria-invalid="true"] {
+  border-color: var(--danger);
+  background: #fff9f8;
+}
+
+.editor-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+.toggle-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.switch-input {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 48px;
+  height: 44px;
+  min-width: 48px;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 2px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  flex: 0 0 auto;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+.switch-input::before {
+  content: "";
+  display: block;
+  width: 44px;
+  height: 24px;
+  border-radius: 999px;
+  background: #d3d1c5;
+  border: 1px solid #bdbbaee6;
+  transition: background-color 0.15s ease;
+}
+.switch-input::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fffef9;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+  transform: translateY(-50%);
+  transition: transform 0.15s ease;
+}
+.switch-input:checked::before { background: var(--accent); border-color: var(--accent); }
+.switch-input:checked::after { transform: translate(20px, -50%); }
+[dir="rtl"] .switch-input::after { left: auto; right: 5px; }
+[dir="rtl"] .switch-input:checked::after { transform: translate(-20px, -50%); }
+
+/* Help Dialog & Standard Shell */
+dialog {
+  color: inherit;
+  width: min(92vw, 29rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: rgba(36, 43, 37, 0.34); }
+.dialog-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.dialog-head h2 { margin: 0; font-size: 1.2rem; }
+dialog h3 { margin: 1rem 0 0.25rem; font-size: 0.98rem; }
+dialog p { margin-top: 0.3rem; font-size: 0.92rem; line-height: 1.5; }
+.guide-intro { color: var(--muted); margin-top: 0.75rem; }
+
+.lang-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 0.75rem; }
+.lang-row label { font-weight: 600; flex: 0 0 auto; }
+.lang-row #language { flex: 1 1 auto; min-width: min(7.4rem, 100%); max-width: 65%; white-space: nowrap; min-height: 44px; }
+
+#offline { display: flex; width: 100%; margin-top: 0.85rem; text-align: center; text-decoration: none; overflow-wrap: anywhere; border-color: var(--line); }
+footer { border-top: 1px solid var(--line); margin-top: 1.35rem; padding-top: 1rem; font-size: 0.9rem; }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: 0.2rem; }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center; color: var(--accent); }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
+
+#update[hidden] { display: none; }
+#update { width: 100%; margin-top: 0.75rem; padding: 8px 12px; border-radius: 10px; background: var(--surface-alt); overflow-wrap: anywhere; }
+#update:disabled { opacity: 0.6; }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: 0.92rem; }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line); overflow-wrap: anywhere; }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; color: var(--accent); cursor: pointer; }
+#versions[open] { padding-bottom: 10px; }
+#versions p { margin: 6px 0 12px; font-size: 0.92rem; line-height: 1.5; }
+.current-version { font-weight: 600; }
+#pastVersions { list-style: none; padding: 0; margin: 0; }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line); flex-wrap: wrap; }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums; }
+#pastVersions time { display: block; font-weight: 400; font-size: 0.84rem; color: var(--muted); }
+#pastVersions a, #allVersions {
+  display: flex; align-items: center; justify-content: center; font: inherit; color: inherit;
+  background: var(--surface-alt); text-decoration: none; padding: 8px 12px; border-radius: 11px;
+  min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation;
+}
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100%; }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word; }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer; }
+#versions [hidden] { display: none; }
+
+#toast {
+  display: none;
+  position: fixed;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: 0.92rem;
+  max-width: min(92vw, 24rem);
+  text-align: center;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.16s ease;
+}
+#toast:popover-open, #toast.show { display: block; opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 </style>
 </head>
 <body>
-  <main>
-    <header>
-      <strong dir="ltr">pick-a-stick</strong>
-      <small id="version" dir="ltr"></small>
-      <button id="help" aria-label="Help" aria-haspopup="dialog">?</button>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand-wrap">
+        <strong id="appTitle" data-text="appName">Pick a Stick</strong>
+        <span class="byline" dir="ltr"><small id="version"></small> · by TaiOne</span>
+      </div>
+      <div class="top-actions">
+        <button id="share" type="button" class="icon-text-btn" data-role="share" aria-label="Share">
+          <svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true" focusable="false">
+            <path d="M13 4.5a2.2 2.2 0 1 0 0 .01M5.5 10a2.2 2.2 0 1 0 0 .01M13 15.5a2.2 2.2 0 1 0 0 .01M7.4 8.9l3.8-2.2M7.4 11.1l3.8 2.2" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"/>
+          </svg>
+          <span data-text="share">Share</span>
+        </button>
+        <button id="help" type="button" class="help-btn" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
     </header>
-    <output id="value" dir="ltr">0</output>
-    <section dir="ltr">
-      <button id="subtract" aria-label="−1">−</button>
-      <button id="add" aria-label="+1">+</button>
-    </section>
-    <button id="reset" data-text="clear">Clear</button>
+
+    <noscript>
+      <p class="noscript-banner">JavaScript is required to draw sticks locally in your browser.</p>
+    </noscript>
+
+    <div class="workspace">
+      <section class="panel cylinder-panel" aria-labelledby="poolSummary">
+        <div class="status-bar">
+          <span id="poolSummary" class="summary-meta">—</span>
+          <div class="status-actions">
+            <button id="undoDrawBtn" type="button" class="ghost-btn compact-ghost" data-text="undoDraw" hidden>Undo</button>
+            <button id="refillBtn" type="button" class="ghost-btn compact-ghost" data-text="refillTube" hidden>Refill</button>
+          </div>
+        </div>
+
+        <div class="cylinder-stage">
+          <div class="svg-wrap">
+            <svg id="cylinderSvg" viewBox="0 0 200 184" width="160" height="148" aria-hidden="true" focusable="false">
+              <!-- Cylinder back lip -->
+              <ellipse cx="100" cy="82" rx="48" ry="11.5" fill="#4f3920"/>
+              <!-- Remaining sticks bundle inside cylinder -->
+              <g id="sticksBundleGroup"></g>
+              <!-- Rising drawn stick -->
+              <g id="activeStickGroup" class="active-stick" hidden>
+                <rect x="91" y="12" width="18" height="78" rx="4.5" fill="#efe1c4" stroke="#8f6b3e" stroke-width="1.3"/>
+                <rect x="91" y="12" width="18" height="16" rx="3.5" fill="#b34332"/>
+                <line x1="100" y1="33" x2="100" y2="74" stroke="#c8ad80" stroke-width="1.1" stroke-linecap="round"/>
+              </g>
+              <!-- Bamboo cylinder front wall -->
+              <path d="M52 82 C52 89, 148 89, 148 82 L144 162 C144 171, 56 171, 56 162 Z" fill="#c79e63" stroke="#7d5c32" stroke-width="1.6"/>
+              <!-- Right side warm shading -->
+              <path d="M120 87 C134 86.5, 145 84.5, 148 82 L144 162 C144 166.5, 132 169, 118 169.5 Z" fill="#b3894e" opacity="0.55"/>
+              <!-- Bamboo node rings -->
+              <path d="M53.5 110 C53.5 116.5, 146.5 116.5, 146.5 110" fill="none" stroke="#8d6839" stroke-width="2.4"/>
+              <path d="M55 140 C55 146.5, 145 146.5, 145 140" fill="none" stroke="#8d6839" stroke-width="2.4"/>
+              <!-- Cylinder front lip highlight -->
+              <path d="M52 82 C52 89, 148 89, 148 82" fill="none" stroke="#7d5c32" stroke-width="2"/>
+            </svg>
+          </div>
+
+          <div id="drawnCard" class="drawn-card" aria-live="polite">
+            <span id="drawStepMeta" class="draw-step-meta" data-text="readyToDraw">Ready to draw</span>
+            <strong id="drawnValue" class="drawn-value">—</strong>
+          </div>
+        </div>
+
+        <div id="emptyCylinderBox" class="empty-cylinder-box" hidden>
+          <span id="emptyCylinderMsg" class="empty-cylinder-msg"></span>
+          <button id="quickRefillBtn" type="button" class="secondary-btn compact-refill" data-text="refillAllNow">Put all sticks back</button>
+        </div>
+
+        <p id="validationMsg" class="validation-msg" role="alert" hidden></p>
+
+        <div class="primary-actions">
+          <button id="drawBtn" type="button" class="primary-btn">
+            <span data-text="drawNow">Draw a stick</span>
+            <kbd class="key-hint" dir="ltr">Space</kbd>
+          </button>
+        </div>
+
+        <div id="drawnTrayWrap" class="drawn-tray-wrap" hidden>
+          <div class="tray-head">
+            <span id="trayTitle" class="tray-title" data-text="drawnHistoryTitle">Drawn sticks</span>
+            <span id="trayCountBadge" class="count-meta" dir="ltr">0</span>
+          </div>
+          <ol id="drawnHistoryList" class="drawn-history-list"></ol>
+        </div>
+
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <label for="manualCopyArea" data-text="manualCopyHint">Select and copy manually:</label>
+          <textarea id="manualCopyArea" rows="3" readonly></textarea>
+        </div>
+
+        <div class="utility-actions">
+          <button id="copyHistoryBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <rect x="7" y="7" width="9.5" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M4.5 13H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v.5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.6"/>
+            </svg>
+            <span data-text="copyHistory">Copy drawn</span>
+          </button>
+          <button id="exportCsvBtn" type="button" class="secondary-btn" disabled>
+            <svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true" focusable="false">
+              <path d="M10 3.5v8.5m0 0l-3.2-3.2M10 12l3.2-3.2M4 15.5h12" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span data-text="exportCsv">CSV</span>
+          </button>
+        </div>
+      </section>
+
+      <section class="panel control-panel" aria-label="Cylinder settings">
+        <div class="toggle-row top-toggle">
+          <label for="noRepeatToggle" data-text="noRepeatLabel">Set aside drawn stick (no repeat)</label>
+          <input id="noRepeatToggle" type="checkbox" class="switch-input" checked>
+        </div>
+
+        <div id="poolModeGroup" class="full-seg" role="radiogroup" aria-label="Stick type">
+          <button id="modeListBtn" type="button" role="radio" aria-checked="true" class="seg-btn" data-mode="list" data-text="modeList">Text sticks</button>
+          <button id="modeNumbersBtn" type="button" role="radio" aria-checked="false" class="seg-btn" data-mode="numbers" data-text="modeNumbers">Numbered 1..N</button>
+        </div>
+
+        <div id="listModePane" class="mode-pane">
+          <div class="input-head">
+            <label for="sticksInput" data-text="sticksListLabel">Sticks in cylinder (one per line)</label>
+            <span id="stickCountBadge" class="count-meta" dir="ltr">12</span>
+          </div>
+
+          <div id="presetGroup" class="preset-row" role="group" aria-label="Sample stick sets">
+            <button id="presetRollCall" type="button" class="chip-btn is-active" data-sample="rollcall" data-text="presetRollCall">Roll call</button>
+            <button id="presetTopics" type="button" class="chip-btn" data-sample="topics" data-text="presetTopics">Topics</button>
+            <button id="presetPrizes" type="button" class="chip-btn" data-sample="prizes" data-text="presetPrizes">Raffle</button>
+          </div>
+
+          <div class="field">
+            <textarea id="sticksInput" rows="7" spellcheck="false"></textarea>
+          </div>
+
+          <div class="editor-actions">
+            <button id="clearPoolBtn" type="button" class="ghost-btn" data-text="clearList">Clear</button>
+            <button id="undoPoolBtn" type="button" class="ghost-btn" data-text="undo" hidden>Undo</button>
+          </div>
+        </div>
+
+        <div id="numbersModePane" class="mode-pane" hidden>
+          <div class="number-head">
+            <label for="stickCountInput" data-text="numberPoolLabel">Total numbered sticks (1 to N)</label>
+          </div>
+
+          <div class="quick-nums" role="group" id="quickCountGroup" aria-label="Quick counts">
+            <button id="qCount10" type="button" class="chip-btn" data-count="10" dir="ltr">10</button>
+            <button id="qCount20" type="button" class="chip-btn" data-count="20" dir="ltr">20</button>
+            <button id="qCount30" type="button" class="chip-btn is-active" data-count="30" dir="ltr">30</button>
+            <button id="qCount40" type="button" class="chip-btn" data-count="40" dir="ltr">40</button>
+            <button id="qCount50" type="button" class="chip-btn" data-count="50" dir="ltr">50</button>
+          </div>
+
+          <div class="stepper-row" dir="ltr">
+            <button id="countDec" type="button" class="step-btn" aria-label="−">−</button>
+            <input id="stickCountInput" type="text" inputmode="numeric" value="30" autocomplete="off">
+            <button id="countInc" type="button" class="step-btn" aria-label="+">+</button>
+          </div>
+        </div>
+      </section>
+    </div>
   </main>
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
+
+  <dialog id="helpDialog" aria-labelledby="guide">
+    <form method="dialog" class="dialog-head">
       <h2 id="guide" data-text="help">Help</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
@@ -108,7 +891,7 @@ pre { white-space:pre-wrap; overflow-wrap:anywhere }
       <label for="language" data-text="language">Language</label>
       <select id="language" aria-label="Language"></select>
     </div>
-    <button id="share" type="button" data-text="share">Share</button>
+    <p class="guide-intro" data-text="guideIntro">Draws sticks one by one locally using unbiased Web Crypto rejection sampling, supporting without-replacement classroom roll calls, undo, and numbered pools.</p>
     <p data-text="fixedVersion"></p>
     <footer>
       <p data-text="author"></p>
@@ -181,7 +964,52 @@ const messages = {
     "checking": "Checking…",
     "latest": "Already up to date.",
     "updated": "Update saved. It will apply next time you open the app.",
-    "updateFailed": "Update failed. Try again when online."
+    "updateFailed": "Update failed. Try again when online.",
+    "appName": "Pick a Stick",
+    "shortName": "Pick a Stick",
+    "guideIntro": "Draws sticks one by one locally using unbiased Web Crypto rejection sampling, supporting without-replacement classroom roll calls, undo, and numbered pools.",
+    "summaryNoRepeat": "{rem} of {total} remaining",
+    "summaryPutBack": "{total} sticks (put back)",
+    "undoDraw": "Undo",
+    "refillTube": "Refill",
+    "readyToDraw": "Ready to draw",
+    "drawStepNth": "Draw #{n}",
+    "emptyCylinderNotice": "All {total} sticks have been drawn.",
+    "refillAllNow": "Put all sticks back",
+    "drawNow": "Draw a stick",
+    "drawnHistoryTitle": "Drawn sticks",
+    "manualCopyHint": "Select and copy manually:",
+    "copyHistory": "Copy drawn",
+    "exportCsv": "CSV",
+    "settingsAria": "Cylinder settings",
+    "noRepeatLabel": "Set aside drawn stick (no repeat)",
+    "poolModeAria": "Stick type",
+    "modeList": "Text sticks",
+    "modeNumbers": "Numbered 1..N",
+    "sticksListLabel": "Sticks in cylinder (one per line)",
+    "stickBadge": "{n} sticks",
+    "presetGroupAria": "Sample stick sets",
+    "presetRollCall": "Roll call",
+    "presetTopics": "Topics",
+    "presetPrizes": "Raffle",
+    "clearList": "Clear",
+    "undo": "Undo",
+    "numberPoolLabel": "Total numbered sticks (1 to N)",
+    "quickCountsAria": "Quick stick counts",
+    "decCountAria": "Decrease stick count",
+    "incCountAria": "Increase stick count",
+    "copiedToast": "Drawn list copied.",
+    "copyFailedToast": "Auto-copy unavailable. Copy the selected text below.",
+    "exportedCsvToast": "CSV downloaded.",
+    "csvDrawOrder": "Draw",
+    "csvStick": "Stick",
+    "errMinTwoSticks": "Enter at least 2 sticks in the cylinder.",
+    "errStickRange": "Stick count must be from 2 to {max}.",
+    "errCountInvalid": "Enter a valid whole number.",
+    "errNoCrypto": "Web Crypto API is unavailable in this browser.",
+    "sampleRollCall": "Alex\nMaya\nLiam\nSofia\nNoah\nEmma\nEthan\nOlivia\nLucas\nChloe\nMason\nAva",
+    "sampleTopics": "Explain caching trade-offs\nWalk through error handling\nCompare SQL vs document stores\nDemo offline fallback\nReview accessibility contrast\nSummarize security model",
+    "samplePrizes": "Coffee voucher\nExtra break pass\nDesk plant\nNotebook set\nFront-row seat\nFirst pick tomorrow"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -217,7 +1045,52 @@ const messages = {
     "checking": "檢查中…",
     "latest": "已是最新版。",
     "updated": "新版已下載，下次開啟時生效。",
-    "updateFailed": "更新失敗，請確認連線後再試。"
+    "updateFailed": "更新失敗，請確認連線後再試。",
+    "appName": "抽籤筒",
+    "shortName": "抽籤筒",
+    "guideIntro": "於瀏覽器本機以 Web Crypto 拒絕取樣公平逐支抽籤，支援「抽後不放回／放回」雙模式、單步復原上一抽、文字名單籤與 1..N 號碼籤。",
+    "summaryNoRepeat": "筒內剩餘 {rem} / {total} 支",
+    "summaryPutBack": "共 {total} 支（抽後放回）",
+    "undoDraw": "復原上一抽",
+    "refillTube": "重裝籤筒",
+    "readyToDraw": "等待抽籤",
+    "drawStepNth": "第 {n} 抽",
+    "emptyCylinderNotice": "全部 {total} 支籤皆已抽出。",
+    "refillAllNow": "全部放回籤筒",
+    "drawNow": "抽一支籤",
+    "drawnHistoryTitle": "已抽出紀錄",
+    "manualCopyHint": "請直接複製下方已選取文字：",
+    "copyHistory": "複製紀錄",
+    "exportCsv": "下載 CSV",
+    "settingsAria": "籤筒設定",
+    "noRepeatLabel": "抽出的籤不再放回（不重複抽中）",
+    "poolModeAria": "籤種模式",
+    "modeList": "名單／題目籤",
+    "modeNumbers": "號碼籤 1..N",
+    "sticksListLabel": "籤筒內容（每行一支籤）",
+    "stickBadge": "{n} 支",
+    "presetGroupAria": "範例籤組",
+    "presetRollCall": "課堂點名",
+    "presetTopics": "口試題籤",
+    "presetPrizes": "活動摸彩",
+    "clearList": "清空",
+    "undo": "復原",
+    "numberPoolLabel": "號碼籤總數（1 至 N 號）",
+    "quickCountsAria": "快速支數",
+    "decCountAria": "減少支數",
+    "incCountAria": "增加支數",
+    "copiedToast": "已複製抽出紀錄。",
+    "copyFailedToast": "無法自動複製，請直接複製下方已選取文字。",
+    "exportedCsvToast": "已下載 CSV。",
+    "csvDrawOrder": "抽籤次序",
+    "csvStick": "籤面內容",
+    "errMinTwoSticks": "請在籤筒內輸入至少 2 支籤。",
+    "errStickRange": "籤數須介於 2 至 {max} 支之間。",
+    "errCountInvalid": "請輸入有效的正整數。",
+    "errNoCrypto": "此瀏覽器環境無法使用 Web Crypto 安全亂數。",
+    "sampleRollCall": "陳怡君\n林哲瑋\n張雅婷\n王柏翰\n李佳穎\n黃冠宇\n吳詩涵\n劉宗翰\n蔡宇軒\n鄭詠晴\n楊子軒\n許雅筑",
+    "sampleTopics": "說明離線快取策略取捨\n示範錯誤邊界防護機制\n比較兩種資料結構複雜度\n檢視無障礙鍵盤導覽\n分析資安最小權限原則\n總結本週實驗觀察",
+    "samplePrizes": "精品咖啡兌換券\n免值日生一次券\n桌上療癒小盆栽\n精裝方格筆記本\n自選座位優先權\n下午茶點心任選"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -253,7 +1126,52 @@ const messages = {
     "checking": "检查中…",
     "latest": "已是最新版。",
     "updated": "新版已下载，下次打开时生效。",
-    "updateFailed": "更新失败，请检查网络后重试。"
+    "updateFailed": "更新失败，请检查网络后重试。",
+    "appName": "抽签筒",
+    "shortName": "抽签筒",
+    "guideIntro": "在浏览器本地使用 Web Crypto 拒绝采样公平逐支抽签，支持“抽后不放回／放回”双模式、单步撤销上一抽、文本名单签与 1..N 号码签。",
+    "summaryNoRepeat": "筒内剩余 {rem} / {total} 支",
+    "summaryPutBack": "共 {total} 支（抽后放回）",
+    "undoDraw": "撤销上一抽",
+    "refillTube": "重装签筒",
+    "readyToDraw": "等待抽签",
+    "drawStepNth": "第 {n} 抽",
+    "emptyCylinderNotice": "全部 {total} 支签均已抽出。",
+    "refillAllNow": "全部放回签筒",
+    "drawNow": "抽一支签",
+    "drawnHistoryTitle": "已抽出记录",
+    "manualCopyHint": "请直接复制下方已选中的文本：",
+    "copyHistory": "复制记录",
+    "exportCsv": "下载 CSV",
+    "settingsAria": "签筒设置",
+    "noRepeatLabel": "抽出的签不再放回（不重复抽中）",
+    "poolModeAria": "签种模式",
+    "modeList": "名单／题目签",
+    "modeNumbers": "号码签 1..N",
+    "sticksListLabel": "签筒内容（每行一支签）",
+    "stickBadge": "{n} 支",
+    "presetGroupAria": "示例签组",
+    "presetRollCall": "课堂点名",
+    "presetTopics": "答辩题签",
+    "presetPrizes": "活动抽奖",
+    "clearList": "清空",
+    "undo": "撤销",
+    "numberPoolLabel": "号码签总数（1 至 N 号）",
+    "quickCountsAria": "快捷数量",
+    "decCountAria": "减少数量",
+    "incCountAria": "增加数量",
+    "copiedToast": "已复制抽签记录。",
+    "copyFailedToast": "无法自动复制，请手动复制下方选中文本。",
+    "exportedCsvToast": "已下载 CSV。",
+    "csvDrawOrder": "抽签次序",
+    "csvStick": "签面内容",
+    "errMinTwoSticks": "请在签筒内输入至少 2 支签。",
+    "errStickRange": "签数须在 2 至 {max} 支之间。",
+    "errCountInvalid": "请输入有效的正整数。",
+    "errNoCrypto": "当前浏览器环境不支持 Web Crypto 安全随机数。",
+    "sampleRollCall": "陈明\n林雪\n张浩\n王芳\n李强\n赵敏\n刘洋\n周婷\n吴磊\n郑洁\n孙宇\n朱琳",
+    "sampleTopics": "阐述缓存一致性取舍\n演示异常恢复流程\n对比索引查询复杂度\n检查键盘无障碍导航\n总结最小权限设计\n复盘本周实验结论",
+    "samplePrizes": "精品咖啡兑换券\n免值日一次卡\n桌面绿植盆栽\n方格笔记本套装\n优先选座卡\n下午茶甜点券"
   },
   "ja": {
     "name": "日本語",
@@ -289,7 +1207,52 @@ const messages = {
     "checking": "確認中…",
     "latest": "最新のバージョンです。",
     "updated": "次回起動時に新しいバージョンが適用されます。",
-    "updateFailed": "更新できませんでした。接続を確認して再試行してください。"
+    "updateFailed": "更新できませんでした。接続を確認して再試行してください。",
+    "appName": "くじ引き筒",
+    "shortName": "くじ引き筒",
+    "guideIntro": "Web Crypto の棄却サンプリングで1本ずつ公平にくじを引きます。引いたくじを戻さないモード、1手戻す操作、名前・お題リスト、1..N の番号くじに対応します。",
+    "summaryNoRepeat": "残り {rem} / {total} 本",
+    "summaryPutBack": "全 {total} 本（毎回戻す）",
+    "undoDraw": "1つ戻す",
+    "refillTube": "すべて戻す",
+    "readyToDraw": "準備完了",
+    "drawStepNth": "{n} 回目",
+    "emptyCylinderNotice": "{total} 本すべてのくじを引き終えました。",
+    "refillAllNow": "すべて筒に戻す",
+    "drawNow": "くじを1本引く",
+    "drawnHistoryTitle": "引いた履歴",
+    "manualCopyHint": "以下のテキストを手動でコピーしてください：",
+    "copyHistory": "履歴をコピー",
+    "exportCsv": "CSV 保存",
+    "settingsAria": "くじ筒の設定",
+    "noRepeatLabel": "引いたくじを筒に戻さない（重複なし）",
+    "poolModeAria": "くじの種類",
+    "modeList": "名前・お題",
+    "modeNumbers": "番号 1..N",
+    "sticksListLabel": "くじの内容（1行に1本）",
+    "stickBadge": "{n} 本",
+    "presetGroupAria": "サンプルくじ",
+    "presetRollCall": "出席指名",
+    "presetTopics": "質問テーマ",
+    "presetPrizes": "福引き",
+    "clearList": "クリア",
+    "undo": "元に戻す",
+    "numberPoolLabel": "番号くじの本数（1〜N）",
+    "quickCountsAria": "クイック本数",
+    "decCountAria": "本数を減らす",
+    "incCountAria": "本数を増やす",
+    "copiedToast": "引いた履歴をコピーしました。",
+    "copyFailedToast": "自動コピーできません。下のテキストをコピーしてください。",
+    "exportedCsvToast": "CSV を保存しました。",
+    "csvDrawOrder": "順番",
+    "csvStick": "くじ内容",
+    "errMinTwoSticks": "2本以上のくじを入力してください。",
+    "errStickRange": "本数は 2〜{max} の範囲で指定してください。",
+    "errCountInvalid": "有効な正の整数を入力してください。",
+    "errNoCrypto": "このブラウザでは Web Crypto API を利用できません。",
+    "sampleRollCall": "佐藤 健太\n鈴木 美咲\n高橋 翔\n田中 陽菜\n伊藤 大輔\n渡辺 結衣\n山本 蓮\n中村 葵\n小林 湊\n加藤 凛\n吉田 悠真\n山田 さくら",
+    "sampleTopics": "キャッシュ設計のトレードオフ\nエラー処理の工夫\nデータ構造の比較\nオフライン動作の検証\nアクセシビリティ確認\n今週の振り返り発表",
+    "samplePrizes": "コーヒー引換券\n当番パスチケット\nデスク観葉植物\nノートセット\n席選び優先権\nおやつ引換券"
   },
   "ko": {
     "name": "한국어",
@@ -325,7 +1288,52 @@ const messages = {
     "checking": "확인 중…",
     "latest": "최신 버전입니다.",
     "updated": "새 버전은 다음에 열 때 적용됩니다.",
-    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요."
+    "updateFailed": "업데이트에 실패했습니다. 연결을 확인하고 다시 시도하세요.",
+    "appName": "제비뽑기 통",
+    "shortName": "제비뽑기",
+    "guideIntro": "Web Crypto 기각 샘플링으로 한 개씩 공정하게 제비를 뽑습니다. 뽑은 제비 제외(비복원), 직전 뽑기 취소, 이름·주제 목록 및 1..N 번호 뽑기를 지원합니다.",
+    "summaryNoRepeat": "남은 제비 {rem} / {total}개",
+    "summaryPutBack": "총 {total}개 (다시 넣기)",
+    "undoDraw": "직전 취소",
+    "refillTube": "통 다시 채우기",
+    "readyToDraw": "뽑기 대기 중",
+    "drawStepNth": "{n}번째 뽑기",
+    "emptyCylinderNotice": "{total}개의 제비를 모두 뽑았습니다.",
+    "refillAllNow": "모두 통에 다시 넣기",
+    "drawNow": "제비 하나 뽑기",
+    "drawnHistoryTitle": "뽑힌 기록",
+    "manualCopyHint": "아래 선택된 텍스트를 직접 복사하세요:",
+    "copyHistory": "기록 복사",
+    "exportCsv": "CSV 저장",
+    "settingsAria": "제비통 설정",
+    "noRepeatLabel": "뽑은 제비 제외하기 (중복 방지)",
+    "poolModeAria": "제비 종류",
+    "modeList": "명단 / 주제",
+    "modeNumbers": "번호 1..N",
+    "sticksListLabel": "제비 목록 (한 줄에 하나씩)",
+    "stickBadge": "{n}개",
+    "presetGroupAria": "예시 목록",
+    "presetRollCall": "수업 호명",
+    "presetTopics": "발표 주제",
+    "presetPrizes": "경품 추첨",
+    "clearList": "비우기",
+    "undo": "실행 취소",
+    "numberPoolLabel": "번호 제비 총개수 (1~N)",
+    "quickCountsAria": "빠른 개수 선택",
+    "decCountAria": "개수 줄이기",
+    "incCountAria": "개수 늘리기",
+    "copiedToast": "뽑힌 기록을 복사했습니다.",
+    "copyFailedToast": "자동 복사 불가. 아래 텍스트를 직접 복사하세요.",
+    "exportedCsvToast": "CSV를 다운로드했습니다.",
+    "csvDrawOrder": "순번",
+    "csvStick": "내용",
+    "errMinTwoSticks": "최소 2개 이상의 제비를 입력하세요.",
+    "errStickRange": "개수는 2~{max} 사이여야 합니다.",
+    "errCountInvalid": "유효한 양의 정수를 입력하세요.",
+    "errNoCrypto": "이 브라우저에서 Web Crypto API를 사용할 수 없습니다.",
+    "sampleRollCall": "김민준\n이서연\n박도윤\n최지우\n정하준\n강서윤\n조시우\n윤하은\n장예준\n임수아\n한지호\n오지유",
+    "sampleTopics": "캐시 전략 장단점 설명\n오류 처리 흐름 시연\n데이터 구조 성능 비교\n오프라인 동작 점검\n접근성 대비 확인\n이번 주 핵심 요약",
+    "samplePrizes": "커피 쿠폰\n당번 면제권\n책상 미니 화분\n노트 세트\n자리 우선 선택권\n간식 교환권"
   },
   "es": {
     "name": "Español",
@@ -361,7 +1369,52 @@ const messages = {
     "checking": "Buscando…",
     "latest": "Ya tienes la última versión.",
     "updated": "La actualización se aplicará la próxima vez que abras la aplicación.",
-    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo."
+    "updateFailed": "No se pudo actualizar. Comprueba la conexión y vuelve a intentarlo.",
+    "appName": "Sacar palito",
+    "shortName": "Palitos",
+    "guideIntro": "Extrae palitos uno a uno localmente mediante muestreo por rechazo de Web Crypto, con modo sin repetición, deshacer, listas de texto y números 1..N.",
+    "summaryNoRepeat": "Quedan {rem} de {total}",
+    "summaryPutBack": "{total} palitos (con reposición)",
+    "undoDraw": "Deshacer",
+    "refillTube": "Rellenar",
+    "readyToDraw": "Listo para sacar",
+    "drawStepNth": "Extracción #{n}",
+    "emptyCylinderNotice": "Se han sacado los {total} palitos.",
+    "refillAllNow": "Devolver todos al tubo",
+    "drawNow": "Sacar un palito",
+    "drawnHistoryTitle": "Palitos sacados",
+    "manualCopyHint": "Selecciona y copia manualmente:",
+    "copyHistory": "Copiar historial",
+    "exportCsv": "CSV",
+    "settingsAria": "Ajustes del tubo",
+    "noRepeatLabel": "Apartar palito sacado (sin repetir)",
+    "poolModeAria": "Tipo de palito",
+    "modeList": "Lista de texto",
+    "modeNumbers": "Números 1..N",
+    "sticksListLabel": "Palitos en el tubo (uno por línea)",
+    "stickBadge": "{n} palitos",
+    "presetGroupAria": "Ejemplos",
+    "presetRollCall": "Clase",
+    "presetTopics": "Temas",
+    "presetPrizes": "Sorteo",
+    "clearList": "Limpiar",
+    "undo": "Deshacer",
+    "numberPoolLabel": "Total de palitos numerados (1 a N)",
+    "quickCountsAria": "Cantidades rápidas",
+    "decCountAria": "Reducir cantidad",
+    "incCountAria": "Aumentar cantidad",
+    "copiedToast": "Historial copiado.",
+    "copyFailedToast": "Copia automática no disponible. Copia el texto de abajo.",
+    "exportedCsvToast": "CSV descargado.",
+    "csvDrawOrder": "Turno",
+    "csvStick": "Palito",
+    "errMinTwoSticks": "Introduce al menos 2 palitos en el tubo.",
+    "errStickRange": "La cantidad debe estar entre 2 y {max}.",
+    "errCountInvalid": "Introduce un número entero válido.",
+    "errNoCrypto": "Web Crypto API no disponible.",
+    "sampleRollCall": "Lucía\nMateo\nSofía\nMartín\nValeria\nHugo\nPaula\nDaniel\nElena\nPablo\nCarmen\nDiego",
+    "sampleTopics": "Explicar caché local\nRevisar manejo de errores\nComparar estructuras de datos\nProbar modo sin conexión\nVerificar contraste visual\nResumir aprendizajes",
+    "samplePrizes": "Vale de café\nPase libre de turno\nPlanta de escritorio\nCuaderno nuevo\nAsiento a elección\nMerienda gratis"
   },
   "pt": {
     "name": "Português",
@@ -397,7 +1450,52 @@ const messages = {
     "checking": "Verificando…",
     "latest": "Você já tem a versão mais recente.",
     "updated": "A nova versão será aplicada na próxima vez que abrir o app.",
-    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente."
+    "updateFailed": "Falha ao atualizar. Confira a conexão e tente novamente.",
+    "appName": "Tirar palito",
+    "shortName": "Palitos",
+    "guideIntro": "Sorteia palitos um por um localmente com Web Crypto imparcial, suportando sorteio sem repetição, desfazer, listas de nomes/temas e números 1..N.",
+    "summaryNoRepeat": "Restam {rem} de {total}",
+    "summaryPutBack": "{total} palitos (com reposição)",
+    "undoDraw": "Desfazer",
+    "refillTube": "Repor tudo",
+    "readyToDraw": "Pronto para sortear",
+    "drawStepNth": "Sorteio #{n}",
+    "emptyCylinderNotice": "Todos os {total} palitos foram sorteados.",
+    "refillAllNow": "Devolver todos ao pote",
+    "drawNow": "Tirar um palito",
+    "drawnHistoryTitle": "Palitos sorteados",
+    "manualCopyHint": "Selecione e copie manualmente:",
+    "copyHistory": "Copiar sorteados",
+    "exportCsv": "CSV",
+    "settingsAria": "Opções do tubo",
+    "noRepeatLabel": "Separar palito sorteado (sem repetir)",
+    "poolModeAria": "Tipo de palito",
+    "modeList": "Lista de texto",
+    "modeNumbers": "Números 1..N",
+    "sticksListLabel": "Palitos no tubo (um por linha)",
+    "stickBadge": "{n} palitos",
+    "presetGroupAria": "Exemplos",
+    "presetRollCall": "Chamada",
+    "presetTopics": "Temas",
+    "presetPrizes": "Brindes",
+    "clearList": "Limpar",
+    "undo": "Desfazer",
+    "numberPoolLabel": "Total de palitos numerados (1 a N)",
+    "quickCountsAria": "Quantidades rápidas",
+    "decCountAria": "Diminuir quantidade",
+    "incCountAria": "Aumentar quantidade",
+    "copiedToast": "Lista sorteada copiada.",
+    "copyFailedToast": "Cópia automática indisponível. Copie o texto abaixo.",
+    "exportedCsvToast": "CSV baixado.",
+    "csvDrawOrder": "Ordem",
+    "csvStick": "Palito",
+    "errMinTwoSticks": "Digite pelo menos 2 palitos no tubo.",
+    "errStickRange": "A quantidade deve ser de 2 a {max}.",
+    "errCountInvalid": "Digite um número inteiro válido.",
+    "errNoCrypto": "Web Crypto API indisponível.",
+    "sampleRollCall": "Lucas\nMariana\nGabriel\nBeatriz\nRafael\nJúlia\nPedro\nLarissa\nMatheus\nCamila\nBruno\nHelena",
+    "sampleTopics": "Explicar estratégia de cache\nDemonstrar tratamento de erros\nComparar estruturas de dados\nTestar modo offline\nRevisar acessibilidade\nResumir resultados",
+    "samplePrizes": "Vale-café\nFolga da escala\nPlanta de mesa\nKit de cadernos\nLugar preferencial\nLanche da tarde"
   },
   "fr": {
     "name": "Français",
@@ -433,7 +1531,52 @@ const messages = {
     "checking": "Vérification…",
     "latest": "La version est à jour.",
     "updated": "La mise à jour s’appliquera à la prochaine ouverture.",
-    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez."
+    "updateFailed": "Échec de la mise à jour. Vérifiez la connexion et réessayez.",
+    "appName": "Tirage au bâton",
+    "shortName": "Bâtons",
+    "guideIntro": "Tire des bâtonnets un par un localement via Web Crypto sans biais, avec option sans remise, annulation du dernier tirage, listes texte et numéros 1..N.",
+    "summaryNoRepeat": "{rem} sur {total} restants",
+    "summaryPutBack": "{total} bâtons (avec remise)",
+    "undoDraw": "Annuler",
+    "refillTube": "Remplir",
+    "readyToDraw": "Prêt à tirer",
+    "drawStepNth": "Tirage n°{n}",
+    "emptyCylinderNotice": "Les {total} bâtons ont tous été tirés.",
+    "refillAllNow": "Tout remettre dans le pot",
+    "drawNow": "Tirer un bâton",
+    "drawnHistoryTitle": "Bâtons tirés",
+    "manualCopyHint": "Sélectionnez et copiez manuellement :",
+    "copyHistory": "Copier l’historique",
+    "exportCsv": "CSV",
+    "settingsAria": "Réglages du cylindre",
+    "noRepeatLabel": "Écarter le bâton tiré (sans répétition)",
+    "poolModeAria": "Type de bâtons",
+    "modeList": "Liste texte",
+    "modeNumbers": "Numéros 1..N",
+    "sticksListLabel": "Bâtons dans le pot (un par ligne)",
+    "stickBadge": "{n} bâtons",
+    "presetGroupAria": "Exemples",
+    "presetRollCall": "Appel",
+    "presetTopics": "Sujets",
+    "presetPrizes": "Tombola",
+    "clearList": "Vider",
+    "undo": "Annuler",
+    "numberPoolLabel": "Nombre total de bâtons (1 à N)",
+    "quickCountsAria": "Nombres rapides",
+    "decCountAria": "Diminuer le nombre",
+    "incCountAria": "Augmenter le nombre",
+    "copiedToast": "Historique copié.",
+    "copyFailedToast": "Copie auto indisponible. Copiez le texte ci-dessous.",
+    "exportedCsvToast": "CSV téléchargé.",
+    "csvDrawOrder": "Tirage",
+    "csvStick": "Bâton",
+    "errMinTwoSticks": "Saisissez au moins 2 bâtons dans le pot.",
+    "errStickRange": "Le nombre doit être compris entre 2 et {max}.",
+    "errCountInvalid": "Saisissez un entier positif valide.",
+    "errNoCrypto": "L’API Web Crypto n’est pas disponible.",
+    "sampleRollCall": "Camille\nLéo\nManon\nHugo\nChloé\nGabriel\nInès\nLucas\nLéa\nNathan\nClara\nLouis",
+    "sampleTopics": "Expliquer le cache local\nMontrer la gestion d’erreurs\nComparer deux structures\nTester le mode hors ligne\nVérifier l’accessibilité\nRésumer la séance",
+    "samplePrizes": "Bon café\nJoker corvée\nPlante de bureau\nCarnet quadrillé\nPlace au choix\nPause gourmande"
   },
   "de": {
     "name": "Deutsch",
@@ -469,7 +1612,52 @@ const messages = {
     "checking": "Suche läuft…",
     "latest": "Die Version ist aktuell.",
     "updated": "Das Update wird beim nächsten Öffnen wirksam.",
-    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut."
+    "updateFailed": "Update fehlgeschlagen. Prüfe die Verbindung und versuche es erneut.",
+    "appName": "Stäbchen ziehen",
+    "shortName": "Stäbchen",
+    "guideIntro": "Zieht Stäbchen einzeln lokal per Web Crypto ohne Verzerrung – ideal für Aufrufe ohne Zurücklegen, Themenwahl, Rückgängig-Funktion und Nummern 1..N.",
+    "summaryNoRepeat": "{rem} von {total} übrig",
+    "summaryPutBack": "{total} Stäbchen (mit Zurücklegen)",
+    "undoDraw": "Rückgängig",
+    "refillTube": "Auffüllen",
+    "readyToDraw": "Bereit zum Ziehen",
+    "drawStepNth": "Ziehung #{n}",
+    "emptyCylinderNotice": "Alle {total} Stäbchen wurden gezogen.",
+    "refillAllNow": "Alle zurück in den Becher",
+    "drawNow": "Stäbchen ziehen",
+    "drawnHistoryTitle": "Gezogene Stäbchen",
+    "manualCopyHint": "Unten manuell kopieren:",
+    "copyHistory": "Kopieren",
+    "exportCsv": "CSV",
+    "settingsAria": "Bechereinstellungen",
+    "noRepeatLabel": "Gezogenes Stäbchen beiseitelegen (keine Wiederholung)",
+    "poolModeAria": "Stäbchenart",
+    "modeList": "Textliste",
+    "modeNumbers": "Nummern 1..N",
+    "sticksListLabel": "Stäbchen im Becher (eines pro Zeile)",
+    "stickBadge": "{n} Stäb.",
+    "presetGroupAria": "Beispiele",
+    "presetRollCall": "Aufruf",
+    "presetTopics": "Themen",
+    "presetPrizes": "Verlosung",
+    "clearList": "Leeren",
+    "undo": "Rückgängig",
+    "numberPoolLabel": "Anzahl nummerierter Stäbchen (1 bis N)",
+    "quickCountsAria": "Schnellauswahl",
+    "decCountAria": "Anzahl verringern",
+    "incCountAria": "Anzahl erhöhen",
+    "copiedToast": "Gezogene Liste kopiert.",
+    "copyFailedToast": "Automatisches Kopieren nicht möglich. Text unten kopieren.",
+    "exportedCsvToast": "CSV heruntergeladen.",
+    "csvDrawOrder": "Ziehung",
+    "csvStick": "Stäbchen",
+    "errMinTwoSticks": "Mindestens 2 Stäbchen eingeben.",
+    "errStickRange": "Anzahl muss zwischen 2 und {max} liegen.",
+    "errCountInvalid": "Gültige Ganzzahl eingeben.",
+    "errNoCrypto": "Web Crypto API ist nicht verfügbar.",
+    "sampleRollCall": "Lukas\nHannah\nLeon\nMia\nPaul\nEmilia\nJonas\nLina\nFelix\nMarie\nElias\nLena",
+    "sampleTopics": "Cache-Abwägung erklären\nFehlerbehandlung zeigen\nDatenstrukturen vergleichen\nOffline-Modus prüfen\nKontrast & Barrierefreiheit\nErgebnisse zusammenfassen",
+    "samplePrizes": "Kaffeegutschein\nDienstfrei-Karte\nTischpflanze\nNotizbuch-Set\nWunschplatz\nSnack-Auswahl"
   },
   "it": {
     "name": "Italiano",
@@ -505,7 +1693,52 @@ const messages = {
     "checking": "Verifica in corso…",
     "latest": "Hai già la versione più recente.",
     "updated": "L’aggiornamento sarà applicato alla prossima apertura.",
-    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova."
+    "updateFailed": "Aggiornamento non riuscito. Verifica la connessione e riprova.",
+    "appName": "Estrai bastoncino",
+    "shortName": "Bastoncini",
+    "guideIntro": "Estrae bastoncini uno alla volta localmente tramite Web Crypto imparziale, con modalità senza reinserimento, annulla, liste di testo e numeri 1..N.",
+    "summaryNoRepeat": "Rimasti {rem} su {total}",
+    "summaryPutBack": "{total} bastoncini (con reinserimento)",
+    "undoDraw": "Annulla",
+    "refillTube": "Ricarica",
+    "readyToDraw": "Pronto all’estrazione",
+    "drawStepNth": "Estrazione #{n}",
+    "emptyCylinderNotice": "Tutti i {total} bastoncini sono stati estratti.",
+    "refillAllNow": "Rimetti tutti nel cilindro",
+    "drawNow": "Estrai un bastoncino",
+    "drawnHistoryTitle": "Bastoncini estratti",
+    "manualCopyHint": "Seleziona e copia manualmente:",
+    "copyHistory": "Copia estratti",
+    "exportCsv": "CSV",
+    "settingsAria": "Impostazioni cilindro",
+    "noRepeatLabel": "Metti da parte gli estratti (senza ripetizioni)",
+    "poolModeAria": "Tipo di bastoncini",
+    "modeList": "Lista di testo",
+    "modeNumbers": "Numeri 1..N",
+    "sticksListLabel": "Bastoncini nel cilindro (uno per riga)",
+    "stickBadge": "{n} bast.",
+    "presetGroupAria": "Esempi",
+    "presetRollCall": "Appello",
+    "presetTopics": "Argomenti",
+    "presetPrizes": "Premi",
+    "clearList": "Svuota",
+    "undo": "Annulla",
+    "numberPoolLabel": "Totale bastoncini numerati (da 1 a N)",
+    "quickCountsAria": "Quantità rapide",
+    "decCountAria": "Diminuisci quantità",
+    "incCountAria": "Aumenta quantità",
+    "copiedToast": "Elenco estratti copiato.",
+    "copyFailedToast": "Copia automatica non disponibile. Copia il testo sotto.",
+    "exportedCsvToast": "CSV scaricato.",
+    "csvDrawOrder": "Ordine",
+    "csvStick": "Bastoncino",
+    "errMinTwoSticks": "Inserisci almeno 2 bastoncini nel cilindro.",
+    "errStickRange": "Il numero deve essere compreso tra 2 e {max}.",
+    "errCountInvalid": "Inserisci un numero intero valido.",
+    "errNoCrypto": "Web Crypto API non disponibile.",
+    "sampleRollCall": "Marco\nGiulia\nLorenzo\nSofia\nMatteo\nAlice\nAndrea\nChiara\nLeonardo\nMartina\nTommaso\nSara",
+    "sampleTopics": "Spiegare la cache locale\nGestione degli errori\nConfronto strutture dati\nTest modalità offline\nVerifica accessibilità\nSintesi della settimana",
+    "samplePrizes": "Buono caffè\nPass turno libero\nPiantina da scrivania\nSet taccuini\nPosto a scelta\nPausa merenda"
   },
   "ru": {
     "name": "Русский",
@@ -541,7 +1774,52 @@ const messages = {
     "checking": "Проверка…",
     "latest": "У вас последняя версия.",
     "updated": "Новая версия будет доступна при следующем запуске.",
-    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку."
+    "updateFailed": "Не удалось обновить. Проверьте подключение и повторите попытку.",
+    "appName": "Тянуть жребий",
+    "shortName": "Жребий",
+    "guideIntro": "Поочерёдно вытягивает палочки локально через Web Crypto без смещения: режим без возврата, отмена хода, текстовые списки и номера 1..N.",
+    "summaryNoRepeat": "Осталось {rem} из {total}",
+    "summaryPutBack": "Всего {total} шт. (с возвратом)",
+    "undoDraw": "Отменить",
+    "refillTube": "Собрать все",
+    "readyToDraw": "Готово к выбору",
+    "drawStepNth": "Ход №{n}",
+    "emptyCylinderNotice": "Все палочки ({total} шт.) уже вытянуты.",
+    "refillAllNow": "Вернуть все в стакан",
+    "drawNow": "Вытянуть жребий",
+    "drawnHistoryTitle": "Вытянутые",
+    "manualCopyHint": "Выделите и скопируйте вручную:",
+    "copyHistory": "Копировать",
+    "exportCsv": "CSV",
+    "settingsAria": "Настройки стакана",
+    "noRepeatLabel": "Откладывать вытянутые (без повторов)",
+    "poolModeAria": "Тип жребия",
+    "modeList": "Список текста",
+    "modeNumbers": "Номера 1..N",
+    "sticksListLabel": "Содержимое стакана (по одному в строке)",
+    "stickBadge": "{n} шт.",
+    "presetGroupAria": "Примеры",
+    "presetRollCall": "Опрос",
+    "presetTopics": "Билеты",
+    "presetPrizes": "Розыгрыш",
+    "clearList": "Очистить",
+    "undo": "Отменить",
+    "numberPoolLabel": "Количество номеров (от 1 до N)",
+    "quickCountsAria": "Быстрый выбор",
+    "decCountAria": "Уменьшить число",
+    "incCountAria": "Увеличить число",
+    "copiedToast": "История скопирована.",
+    "copyFailedToast": "Автокопирование недоступно. Скопируйте текст ниже.",
+    "exportedCsvToast": "CSV сохранён.",
+    "csvDrawOrder": "Ход",
+    "csvStick": "Жребий",
+    "errMinTwoSticks": "Добавьте минимум 2 элемента в стакан.",
+    "errStickRange": "Количество должно быть от 2 до {max}.",
+    "errCountInvalid": "Введите целое положительное число.",
+    "errNoCrypto": "Web Crypto API недоступен.",
+    "sampleRollCall": "Алексей\nМария\nДмитрий\nАнна\nИван\nЕлена\nМаксим\nОльга\nАртём\nНаталья\nКирилл\nДарья",
+    "sampleTopics": "Стратегии кэширования\nОбработка ошибок\nСравнение структур данных\nПроверка офлайн-режима\nДоступность интерфейса\nИтоги спринта",
+    "samplePrizes": "Купон на кофе\nПропуск дежурства\nРастение на стол\nНабор блокнотов\nВыбор места\nСладкий приз"
   },
   "tr": {
     "name": "Türkçe",
@@ -577,7 +1855,52 @@ const messages = {
     "checking": "Kontrol ediliyor…",
     "latest": "Sürüm güncel.",
     "updated": "Güncelleme bir sonraki açılışta uygulanacak.",
-    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin."
+    "updateFailed": "Güncelleme başarısız. Bağlantıyı kontrol edip tekrar deneyin.",
+    "appName": "Çöp Çekme",
+    "shortName": "Çöp Çek",
+    "guideIntro": "Web Crypto ile çubukları yerel olarak tek tek adil biçimde çeker; tekrarsız çekiliş, son çekilişi geri alma, metin listesi ve 1..N numaralı çubukları destekler.",
+    "summaryNoRepeat": "{total} çubuktan {rem} kaldı",
+    "summaryPutBack": "{total} çubuk (geri koyarak)",
+    "undoDraw": "Geri al",
+    "refillTube": "Doldur",
+    "readyToDraw": "Çekmeye hazır",
+    "drawStepNth": "{n}. çekiliş",
+    "emptyCylinderNotice": "{total} çubuğun tamamı çekildi.",
+    "refillAllNow": "Tümünü kutuya geri koy",
+    "drawNow": "Bir çubuk çek",
+    "drawnHistoryTitle": "Çekilenler",
+    "manualCopyHint": "Aşağıdan manuel kopyalayın:",
+    "copyHistory": "Kopyala",
+    "exportCsv": "CSV",
+    "settingsAria": "Kutu ayarları",
+    "noRepeatLabel": "Çekileni ayır (tekrar çıkmasın)",
+    "poolModeAria": "Çubuk türü",
+    "modeList": "Metin listesi",
+    "modeNumbers": "Numara 1..N",
+    "sticksListLabel": "Kutudaki çubuklar (satır başına bir adet)",
+    "stickBadge": "{n} adet",
+    "presetGroupAria": "Örnekler",
+    "presetRollCall": "Yoklama",
+    "presetTopics": "Konular",
+    "presetPrizes": "Çekiliş",
+    "clearList": "Temizle",
+    "undo": "Geri al",
+    "numberPoolLabel": "Toplam numaralı çubuk (1 - N)",
+    "quickCountsAria": "Hızlı sayılar",
+    "decCountAria": "Sayısı azalt",
+    "incCountAria": "Sayısı artır",
+    "copiedToast": "Çekilen liste kopyalandı.",
+    "copyFailedToast": "Otomatik kopyalanamadı. Aşağıdaki metni kopyalayın.",
+    "exportedCsvToast": "CSV indirildi.",
+    "csvDrawOrder": "Sıra",
+    "csvStick": "Çubuk",
+    "errMinTwoSticks": "Kutuya en az 2 çubuk girin.",
+    "errStickRange": "Çubuk sayısı 2 ile {max} arasında olmalıdır.",
+    "errCountInvalid": "Geçerli bir tam sayı girin.",
+    "errNoCrypto": "Web Crypto API kullanılamıyor.",
+    "sampleRollCall": "Emre\nZeynep\nKerem\nElif\nMert\nDefne\nCan\nSelin\nBurak\nEce\nArda\nDeniz",
+    "sampleTopics": "Önbellek ödünleşimleri\nHata yönetimi akışı\nVeri yapıları karşılaştırması\nÇevrimdışı mod testi\nErişilebilirlik kontrolü\nHaftalık özet",
+    "samplePrizes": "Kahve kuponu\nNöbet muafiyeti\nMasa bitkisi\nDefter seti\nÖn sıra hakkı\nAtıştırmalık paketi"
   },
   "ar": {
     "name": "العربية",
@@ -613,7 +1936,52 @@ const messages = {
     "checking": "جارٍ التحقّق…",
     "latest": "لديك أحدث إصدار.",
     "updated": "سيُطبَّق التحديث عند فتح التطبيق في المرة القادمة.",
-    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا."
+    "updateFailed": "تعذّر التحديث. تحقّق من الاتصال وحاول مجددًا.",
+    "appName": "سحب القرعة",
+    "shortName": "سحب القرعة",
+    "guideIntro": "يسحب أعواد القرعة واحدًا تلو الآخر محليًا بعدالة تامة عبر Web Crypto، مع خيار عدم الإرجاع، والتراجع عن آخر سحب، وقوائم الأسماء أو الأرقام 1..N.",
+    "summaryNoRepeat": "المتبقي {rem} من {total}",
+    "summaryPutBack": "{total} أعواد (مع الإرجاع)",
+    "undoDraw": "تراجع",
+    "refillTube": "إعادة التعبئة",
+    "readyToDraw": "جاهز للسحب",
+    "drawStepNth": "السحب رقم {n}",
+    "emptyCylinderNotice": "تم سحب جميع الأعواد ({total}).",
+    "refillAllNow": "إعادة الكل إلى الأسطوانة",
+    "drawNow": "اسحب عودًا",
+    "drawnHistoryTitle": "الأعواد المسحوبة",
+    "manualCopyHint": "انسخ النص المحدد أدناه يدويًا:",
+    "copyHistory": "نسخ السجل",
+    "exportCsv": "CSV",
+    "settingsAria": "إعدادات الأسطوانة",
+    "noRepeatLabel": "استبعاد العود المسحوب (دون تكرار)",
+    "poolModeAria": "نوع الأعواد",
+    "modeList": "قائمة نصية",
+    "modeNumbers": "أرقام 1..N",
+    "sticksListLabel": "محتوى الأسطوانة (عنصر في كل سطر)",
+    "stickBadge": "{n} عود",
+    "presetGroupAria": "أمثلة جاهزة",
+    "presetRollCall": "نداء الفصل",
+    "presetTopics": "مواضيع",
+    "presetPrizes": "جوائز",
+    "clearList": "مسح",
+    "undo": "تراجع",
+    "numberPoolLabel": "إجمالي الأعواد المرقمة (من 1 إلى N)",
+    "quickCountsAria": "أعداد سريعة",
+    "decCountAria": "تقليل العدد",
+    "incCountAria": "زيادة العدد",
+    "copiedToast": "تم نسخ سجل السحب.",
+    "copyFailedToast": "تعذر النسخ التلقائي. انسخ النص أدناه.",
+    "exportedCsvToast": "تم تنزيل CSV.",
+    "csvDrawOrder": "الدور",
+    "csvStick": "العنصر",
+    "errMinTwoSticks": "أدخل عنصرين على الأقل في الأسطوانة.",
+    "errStickRange": "يجب أن يكون العدد بين 2 و{max}.",
+    "errCountInvalid": "أدخل عددًا صحيحًا صالحًا.",
+    "errNoCrypto": "واجهة Web Crypto غير متوفرة.",
+    "sampleRollCall": "أحمد\nسارة\nعمر\nليلى\nيوسف\nنور\nكريم\nمريم\nطارق\nرانيا\nزياد\nهدى",
+    "sampleTopics": "شرح استراتيجية التخزين المؤقت\nمعالجة الأخطاء\nمقارنة هياكل البيانات\nاختبار العمل دون اتصال\nمراجعة التباين والوصول\nملخص نتائج الأسبوع",
+    "samplePrizes": "قسيمة قهوة\nإعفاء من المناوبة\nنبتة مكتب\nمجموعة دفاتر\nاختيار المقعد أولًا\nوجبة خفيفة"
   },
   "hi": {
     "name": "हिन्दी",
@@ -649,7 +2017,52 @@ const messages = {
     "checking": "जाँच जारी है…",
     "latest": "आपके पास नवीनतम संस्करण है।",
     "updated": "अगली बार ऐप खोलने पर नया संस्करण लागू होगा।",
-    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।"
+    "updateFailed": "अपडेट नहीं हुआ। कनेक्शन जाँचकर फिर प्रयास करें।",
+    "appName": "तीली लॉटरी",
+    "shortName": "तीली लॉटरी",
+    "guideIntro": "Web Crypto निष्पक्ष सैंपलिंग से एक-एक करके तीली/पर्ची निकालता है — बिना दोहराव क्लास रोल-कॉल, पूर्ववत (Undo), नाम सूची और 1..N नंबर समर्थित।",
+    "summaryNoRepeat": "{total} में से {rem} शेष",
+    "summaryPutBack": "कुल {total} तीलियाँ (वापस रखें)",
+    "undoDraw": "पूर्ववत",
+    "refillTube": "फिर भरें",
+    "readyToDraw": "निकालने के लिए तैयार",
+    "drawStepNth": "ड्रॉ #{n}",
+    "emptyCylinderNotice": "सभी {total} तीलियाँ निकाली जा चुकी हैं।",
+    "refillAllNow": "सभी वापस सिलेंडर में रखें",
+    "drawNow": "एक तीली निकालें",
+    "drawnHistoryTitle": "निकाली गई तीलियाँ",
+    "manualCopyHint": "नीचे चयनित टेक्स्ट कॉपी करें:",
+    "copyHistory": "सूची कॉपी",
+    "exportCsv": "CSV",
+    "settingsAria": "सिलेंडर सेटिंग",
+    "noRepeatLabel": "निकाली गई तीली अलग रखें (दोहराव नहीं)",
+    "poolModeAria": "तीली प्रकार",
+    "modeList": "नाम / विषय",
+    "modeNumbers": "नंबर 1..N",
+    "sticksListLabel": "सिलेंडर की तीलियाँ (प्रति पंक्ति एक)",
+    "stickBadge": "{n} तीली",
+    "presetGroupAria": "उदाहरण सेट",
+    "presetRollCall": "रोल कॉल",
+    "presetTopics": "विषय",
+    "presetPrizes": "लकी ड्रॉ",
+    "clearList": "साफ़ करें",
+    "undo": "पूर्ववत",
+    "numberPoolLabel": "कुल नंबर तीलियाँ (1 से N)",
+    "quickCountsAria": "त्वरित संख्या",
+    "decCountAria": "संख्या घटाएँ",
+    "incCountAria": "संख्या बढ़ाएँ",
+    "copiedToast": "निकाली गई सूची कॉपी हो गई।",
+    "copyFailedToast": "ऑटो-कॉपी उपलब्ध नहीं है। नीचे से टेक्स्ट कॉपी करें।",
+    "exportedCsvToast": "CSV डाउनलोड हो गया।",
+    "csvDrawOrder": "क्रम",
+    "csvStick": "तीली",
+    "errMinTwoSticks": "सिलेंडर में कम से कम 2 तीलियाँ दर्ज करें।",
+    "errStickRange": "संख्या 2 से {max} के बीच होनी चाहिए।",
+    "errCountInvalid": "मान्य पूर्णांक दर्ज करें।",
+    "errNoCrypto": "Web Crypto API उपलब्ध नहीं है।",
+    "sampleRollCall": "आरव\nअनन्या\nविहान\nदिया\nआदित्य\nकाव्या\nरोहन\nप्रिया\nअर्जुन\nनेहा\nकबीर\nमीरा",
+    "sampleTopics": "कैशिंग ट्रेड-ऑफ़ समझाएँ\nएरर हैंडलिंग दिखाएँ\nडेटा स्ट्रक्चर तुलना\nऑफ़लाइन मोड परीक्षण\nएक्सेसिबिलिटी जाँच\nसप्ताह का सारांश",
+    "samplePrizes": "कॉफ़ी वाउचर\nड्यूटी छूट पास\nडेस्क पौधा\nनोटबुक सेट\nपसंदीदा सीट\nस्नैक कूपन"
   },
   "bn": {
     "name": "বাংলা",
@@ -685,7 +2098,52 @@ const messages = {
     "checking": "যাচাই চলছে…",
     "latest": "আপনার কাছে সর্বশেষ সংস্করণ আছে।",
     "updated": "পরের বার অ্যাপ খুললে নতুন সংস্করণ চালু হবে।",
-    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।"
+    "updateFailed": "আপডেট হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।",
+    "appName": "কাঠি লটারি",
+    "shortName": "কাঠি লটারি",
+    "guideIntro": "Web Crypto নিরপেক্ষ স্যাম্পলিংয়ে একটি করে কাঠি/চিরকুট তোলে — পুনরাবৃত্তি ছাড়া ক্লাস রোল-কল, আনডু, নামের তালিকা ও 1..N নম্বর সমর্থিত।",
+    "summaryNoRepeat": "{total}-এর মধ্যে {rem}টি বাকি",
+    "summaryPutBack": "মোট {total}টি কাঠি (পুনরায় রেখে)",
+    "undoDraw": "পূর্বাবস্থায়",
+    "refillTube": "পুনরায় ভরুন",
+    "readyToDraw": "তোলার জন্য প্রস্তুত",
+    "drawStepNth": "ড্র #{n}",
+    "emptyCylinderNotice": "সব {total}টি কাঠি তোলা হয়েছে।",
+    "refillAllNow": "সব কাঠি পাত্রে ফিরিয়ে দিন",
+    "drawNow": "একটি কাঠি তুলুন",
+    "drawnHistoryTitle": "তোলা কাঠিগুলো",
+    "manualCopyHint": "নিচের টেক্সট ম্যানুয়ালি কপি করুন:",
+    "copyHistory": "তালিকা কপি",
+    "exportCsv": "CSV",
+    "settingsAria": "পাত্রের সেটিংস",
+    "noRepeatLabel": "তোলা কাঠি আলাদা রাখুন (পুনরাবৃত্তি নয়)",
+    "poolModeAria": "কাঠির ধরন",
+    "modeList": "নাম / বিষয়",
+    "modeNumbers": "নম্বর 1..N",
+    "sticksListLabel": "পাত্রের কাঠি (প্রতি লাইনে একটি)",
+    "stickBadge": "{n}টি",
+    "presetGroupAria": "নমুনা সেট",
+    "presetRollCall": "রোল কল",
+    "presetTopics": "বিষয়",
+    "presetPrizes": "র‍্যাফেল",
+    "clearList": "মুছুন",
+    "undo": "পূর্বাবস্থায়",
+    "numberPoolLabel": "মোট নম্বর কাঠি (1 থেকে N)",
+    "quickCountsAria": "দ্রুত সংখ্যা",
+    "decCountAria": "সংখ্যা কমান",
+    "incCountAria": "সংখ্যা বাড়ান",
+    "copiedToast": "তোলা তালিকা কপি হয়েছে।",
+    "copyFailedToast": "অটো-কপি সম্ভব নয়। নিচের টেক্সট কপি করুন।",
+    "exportedCsvToast": "CSV ডাউনলোড হয়েছে।",
+    "csvDrawOrder": "ক্রম",
+    "csvStick": "কাঠি",
+    "errMinTwoSticks": "পাত্রে অন্তত ২টি কাঠি লিখুন।",
+    "errStickRange": "সংখ্যা 2 থেকে {max}-এর মধ্যে হতে হবে।",
+    "errCountInvalid": "সঠিক পূর্ণসংখ্যা লিখুন।",
+    "errNoCrypto": "Web Crypto API উপলব্ধ নয়।",
+    "sampleRollCall": "তানভীর\nনুসরাত\nরাফি\nসাদিয়া\nফারহান\nমিথিলা\nসাকিব\nতাসনিম\nনাবিল\nরাইসা\nআরিফ\nমালিহা",
+    "sampleTopics": "ক্যাশিং কৌশল ব্যাখ্যা\nত্রুটি সামলানোর ধাপ\nডেটা স্ট্রাকচার তুলনা\nঅফলাইন মোড যাচাই\nঅ্যাক্সেসিবিলিটি পরীক্ষা\nসাপ্তাহিক সারসংক্ষেপ",
+    "samplePrizes": "কফি ভাউচার\nডিউটি ছুটি পাস\nটেবিল প্ল্যান্ট\nনোটবুক সেট\nপছন্দের আসন\nনাশতা কুপন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -721,7 +2179,52 @@ const messages = {
     "checking": "Memeriksa…",
     "latest": "Versi sudah terbaru.",
     "updated": "Pembaruan akan diterapkan saat aplikasi dibuka kembali.",
-    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi."
+    "updateFailed": "Pembaruan gagal. Periksa koneksi dan coba lagi.",
+    "appName": "Cabut Lidi Undian",
+    "shortName": "Tabung Undi",
+    "guideIntro": "Mencabut lidi undian satu per satu secara lokal dengan Web Crypto yang adil, mendukung mode tanpa pengulangan, urungkan, daftar teks, dan nomor 1..N.",
+    "summaryNoRepeat": "Sisa {rem} dari {total}",
+    "summaryPutBack": "{total} lidi (dikembalikan)",
+    "undoDraw": "Urungkan",
+    "refillTube": "Isi ulang",
+    "readyToDraw": "Siap diundi",
+    "drawStepNth": "Undian #{n}",
+    "emptyCylinderNotice": "Semua {total} lidi telah dicabut.",
+    "refillAllNow": "Kembalikan semua ke tabung",
+    "drawNow": "Cabut satu lidi",
+    "drawnHistoryTitle": "Riwayat tercabut",
+    "manualCopyHint": "Salin teks di bawah secara manual:",
+    "copyHistory": "Salin hasil",
+    "exportCsv": "CSV",
+    "settingsAria": "Pengaturan tabung",
+    "noRepeatLabel": "Sisihkan lidi tercabut (tanpa ulang)",
+    "poolModeAria": "Jenis lidi",
+    "modeList": "Daftar teks",
+    "modeNumbers": "Nomor 1..N",
+    "sticksListLabel": "Isi tabung (satu per baris)",
+    "stickBadge": "{n} lidi",
+    "presetGroupAria": "Contoh",
+    "presetRollCall": "Absensi",
+    "presetTopics": "Topik",
+    "presetPrizes": "Doorprize",
+    "clearList": "Kosongkan",
+    "undo": "Urungkan",
+    "numberPoolLabel": "Jumlah lidi bernomor (1 sampai N)",
+    "quickCountsAria": "Jumlah cepat",
+    "decCountAria": "Kurangi jumlah",
+    "incCountAria": "Tambah jumlah",
+    "copiedToast": "Daftar tercabut disalin.",
+    "copyFailedToast": "Salin otomatis gagal. Salin teks di bawah.",
+    "exportedCsvToast": "CSV diunduh.",
+    "csvDrawOrder": "Urutan",
+    "csvStick": "Lidi",
+    "errMinTwoSticks": "Masukkan minimal 2 lidi ke dalam tabung.",
+    "errStickRange": "Jumlah harus antara 2 hingga {max}.",
+    "errCountInvalid": "Masukkan bilangan bulat yang valid.",
+    "errNoCrypto": "Web Crypto API tidak tersedia.",
+    "sampleRollCall": "Budi\nSari\nRizky\nPutri\nAndi\nNadia\nFajar\nDewi\nDimas\nCitra\nReza\nAyu",
+    "sampleTopics": "Jelaskan strategi cache\nDemo penanganan galat\nBandingkan struktur data\nUji mode luring\nCek kontras aksesibilitas\nRingkasan eksperimen",
+    "samplePrizes": "Kupon kopi\nBebas piket sehari\nTanaman meja\nSet buku catatan\nPilih kursi duluan\nPaket camilan"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -757,7 +2260,52 @@ const messages = {
     "checking": "Đang kiểm tra…",
     "latest": "Bạn đang dùng phiên bản mới nhất.",
     "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
-    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại."
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "appName": "Ống rút thăm",
+    "shortName": "Rút thăm",
+    "guideIntro": "Rút từng que thăm công bằng ngay trên trình duyệt bằng Web Crypto, hỗ trợ rút không hoàn lại để gọi tên lớp học, hoàn tác, danh sách chữ và số 1..N.",
+    "summaryNoRepeat": "Còn {rem} / {total} que",
+    "summaryPutBack": "{total} que (có bỏ lại)",
+    "undoDraw": "Hoàn tác",
+    "refillTube": "Nạp lại ống",
+    "readyToDraw": "Sẵn sàng rút",
+    "drawStepNth": "Lượt #{n}",
+    "emptyCylinderNotice": "Đã rút hết toàn bộ {total} que thăm.",
+    "refillAllNow": "Bỏ tất cả lại vào ống",
+    "drawNow": "Rút một que",
+    "drawnHistoryTitle": "Đã rút ra",
+    "manualCopyHint": "Sao chép thủ công văn bản bên dưới:",
+    "copyHistory": "Chép lịch sử",
+    "exportCsv": "CSV",
+    "settingsAria": "Cài đặt ống thăm",
+    "noRepeatLabel": "Để riêng que đã rút (không lặp lại)",
+    "poolModeAria": "Loại que thăm",
+    "modeList": "Danh sách chữ",
+    "modeNumbers": "Số 1..N",
+    "sticksListLabel": "Que thăm trong ống (mỗi dòng 1 que)",
+    "stickBadge": "{n} que",
+    "presetGroupAria": "Mẫu thử",
+    "presetRollCall": "Gọi tên",
+    "presetTopics": "Câu hỏi",
+    "presetPrizes": "Bốc thăm",
+    "clearList": "Xóa trắng",
+    "undo": "Hoàn tác",
+    "numberPoolLabel": "Tổng số que đánh số (1 đến N)",
+    "quickCountsAria": "Chọn nhanh số lượng",
+    "decCountAria": "Giảm số lượng",
+    "incCountAria": "Tăng số lượng",
+    "copiedToast": "Đã sao chép danh sách đã rút.",
+    "copyFailedToast": "Không thể tự sao chép. Hãy chép văn bản bên dưới.",
+    "exportedCsvToast": "Đã tải xuống CSV.",
+    "csvDrawOrder": "Lượt",
+    "csvStick": "Nội dung",
+    "errMinTwoSticks": "Vui lòng nhập ít nhất 2 que thăm.",
+    "errStickRange": "Số lượng phải từ 2 đến {max}.",
+    "errCountInvalid": "Vui lòng nhập số nguyên dương hợp lệ.",
+    "errNoCrypto": "Trình duyệt không hỗ trợ Web Crypto API.",
+    "sampleRollCall": "Minh\nLan\nHoàng\nHương\nTuấn\nLinh\nĐức\nMai\nNam\nThảo\nHải\nNgọc",
+    "sampleTopics": "Giải thích bộ nhớ đệm\nXử lý tình huống lỗi\nSo sánh cấu trúc dữ liệu\nKiểm tra chế độ ngoại tuyến\nĐánh giá khả năng truy cập\nTóm tắt bài học tuần",
+    "samplePrizes": "Phiếu cà phê\nMiễn trực nhật 1 lần\nChậu cây để bàn\nBộ sổ tay\nQuyền chọn chỗ ngồi\nPhần bánh trà chiều"
   },
   "th": {
     "name": "ไทย",
@@ -793,7 +2341,52 @@ const messages = {
     "checking": "กำลังตรวจสอบ…",
     "latest": "คุณใช้เวอร์ชันล่าสุดแล้ว",
     "updated": "เวอร์ชันใหม่จะมีผลเมื่อเปิดแอปครั้งถัดไป",
-    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง"
+    "updateFailed": "อัปเดตไม่สำเร็จ โปรดตรวจสอบการเชื่อมต่อแล้วลองอีกครั้ง",
+    "appName": "กระบอกเซียมซีจับฉลาก",
+    "shortName": "กระบอกจับฉลาก",
+    "guideIntro": "สุ่มหยิบไม้ฉลากทีละใบในเบราว์เซอร์ด้วย Web Crypto อย่างยุติธรรม รองรับโหมดหยิบออกไม่ใส่คืน ย้อนกลับล่าสุด รายชื่อข้อความ และเลข 1..N",
+    "summaryNoRepeat": "เหลือ {rem} จาก {total} ไม้",
+    "summaryPutBack": "ทั้งหมด {total} ไม้ (ใส่คืนทุกครั้ง)",
+    "undoDraw": "เลิกทำล่าสุด",
+    "refillTube": "เติมใหม่",
+    "readyToDraw": "พร้อมจับฉลาก",
+    "drawStepNth": "ครั้งที่ #{n}",
+    "emptyCylinderNotice": "หยิบไม้ฉลากครบทั้ง {total} ไม้แล้ว",
+    "refillAllNow": "ใส่ไม้ทั้งหมดกลับเข้ากระบอก",
+    "drawNow": "หยิบไม้ 1 ใบ",
+    "drawnHistoryTitle": "ไม้ที่หยิบแล้ว",
+    "manualCopyHint": "เลือกและคัดลอกข้อความด้านล่าง:",
+    "copyHistory": "คัดลอกประวัติ",
+    "exportCsv": "CSV",
+    "settingsAria": "ตั้งค่ากระบอกฉลาก",
+    "noRepeatLabel": "แยกไม้ที่หยิบออกแล้ว (ไม่ซ้ำ)",
+    "poolModeAria": "ประเภทไม้ฉลาก",
+    "modeList": "ข้อความ / ชื่อ",
+    "modeNumbers": "ตัวเลข 1..N",
+    "sticksListLabel": "รายการในกระบอก (บรรทัดละ 1 ไม้)",
+    "stickBadge": "{n} ไม้",
+    "presetGroupAria": "ชุดตัวอย่าง",
+    "presetRollCall": "เรียกชื่อ",
+    "presetTopics": "หัวข้อถาม",
+    "presetPrizes": "จับรางวัล",
+    "clearList": "ล้างรายการ",
+    "undo": "เลิกทำ",
+    "numberPoolLabel": "จำนวนไม้หมายเลขทั้งหมด (1 ถึง N)",
+    "quickCountsAria": "เลือกจำนวนด่วน",
+    "decCountAria": "ลดจำนวน",
+    "incCountAria": "เพิ่มจำนวน",
+    "copiedToast": "คัดลอกรายการที่หยิบแล้ว",
+    "copyFailedToast": "คัดลอกอัตโนมัติไม่ได้ โปรดคัดลอกข้อความด้านล่าง",
+    "exportedCsvToast": "ดาวน์โหลด CSV แล้ว",
+    "csvDrawOrder": "ครั้งที่",
+    "csvStick": "ฉลาก",
+    "errMinTwoSticks": "โปรดใส่ไม้ฉลากอย่างน้อย 2 รายการ",
+    "errStickRange": "จำนวนต้องอยู่ระหว่าง 2 ถึง {max}",
+    "errCountInvalid": "โปรดกรอกจำนวนเต็มบวกที่ถูกต้อง",
+    "errNoCrypto": "เบราว์เซอร์นี้ไม่รองรับ Web Crypto API",
+    "sampleRollCall": "นนท์\nมายด์\nภูมิ\nแพรว\nต้น\nฟ้า\nกันต์\nพลอย\nเจ\nเนย\nบอส\nออม",
+    "sampleTopics": "อธิบายข้อดีข้อเสียของแคช\nสาธิตการจัดการข้อผิดพลาด\nเปรียบเทียบโครงสร้างข้อมูล\nทดสอบการทำงานออฟไลน์\nตรวจความคมชัดและการเข้าถึง\nสรุปผลการทดลองสัปดาห์นี้",
+    "samplePrizes": "คูปองกาแฟ\nบัตรผ่านเวร 1 ครั้ง\nต้นไม้ตั้งโต๊ะ\nชุดสมุดโน้ต\nสิทธิ์เลือกที่นั่งก่อน\nขนมยามบ่าย"
   }
 };
 
@@ -818,116 +2411,864 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
-const el = id => document.getElementById(id);
-const storageKey = 'pick-a-stick.language';
-const language = el('language');
-const dialog = document.querySelector('dialog');
-const toast = el('toast');
-let toastTimer = 0;
-function showToast(message, durationMs = 1800) {
-  if (!toast) return;
-  clearTimeout(toastTimer);
-  toast.textContent = String(message ?? '');
-  if (typeof toast.showPopover === 'function') {
-    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    try { toast.showPopover(); } catch {}
-  }
-  toast.classList.add('show');
-  toastTimer = setTimeout(() => {
-    toast.classList.remove('show');
-    if (typeof toast.hidePopover === 'function') {
-      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
-    }
-  }, durationMs);
-}
-let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
-try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
-el('version').textContent = RELEASE;
-language.add(new Option('', 'auto'));
-for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name,code));
+(function (root) {
+  const MAX_STICKS = 2000;
 
-function translate() {
-  const code = choice || detectLanguage(navigator.languages, navigator.language);
-  const t = messages[code];
-  document.documentElement.lang = code;
-  document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
-  language.options[0].textContent = t.auto;
-  language.value = choice || 'auto';
-  for (const id of ['language','help','close']) el(id).setAttribute('aria-label',t[id]);
-  for (const node of document.querySelectorAll('[data-text]')) node.textContent = t[node.dataset.text];
-  const moreApps = el('moreApps');
-  if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
-  const fb = el('feedback');
-  if (fb) {
-    const ver = typeof RELEASE === 'string' ? RELEASE : '';
-    const params = new URLSearchParams({ app: 'pick-a-stick', v: ver, lang: code });
-    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  function createCryptoPrng(cryptoApi) {
+    const api = cryptoApi || (typeof globalThis !== 'undefined' ? globalThis.crypto : null);
+    if (!api || typeof api.getRandomValues !== 'function') {
+      const err = new Error('Web Crypto API unavailable');
+      err.code = 'ERR_NO_WEB_CRYPTO';
+      throw err;
+    }
+    const buf = new Uint32Array(256);
+    let idx = buf.length;
+    return function nextU32() {
+      if (idx >= buf.length) {
+        api.getRandomValues(buf);
+        idx = 0;
+      }
+      return buf[idx++] >>> 0;
+    };
   }
-}
-language.onchange = () => {
-  choice = matchLanguage(language.value);
-  try {
-    if (choice) localStorage.setItem(storageKey, choice);
-    else localStorage.removeItem(storageKey);
-  } catch {}
-  if (location.protocol !== 'file:') {
-    const url = new URL(location.href);
-    url.searchParams.delete('lang');
-    history.replaceState(null,'',url);
+
+  function randomBelowInt(limit, nextU32) {
+    if (!Number.isInteger(limit) || limit <= 0 || limit > 0x100000000) {
+      throw new RangeError('limit must be an integer in 1..2^32');
+    }
+    if (limit === 1) return 0;
+    const TWO32 = 0x100000000;
+    const maxValid = TWO32 - (TWO32 % limit);
+    while (true) {
+      const r = nextU32() >>> 0;
+      if (r < maxValid) return r % limit;
+    }
   }
-  translate();
-};
-window.addEventListener('languagechange',()=>{ if (!choice) translate(); });
-el('help').onclick = () => dialog.showModal();
-const shareBtn = el('share');
-if (shareBtn) {
-  // For result/interactive apps, move #share to the main page and include a readable summary (R053/R102).
-  shareBtn.onclick = async () => {
-    const code = choice || detectLanguage(navigator.languages, navigator.language);
-    const t = messages[code];
+
+  function buildStickPool(params) {
+    const mode = params?.mode === 'numbers' ? 'numbers' : 'list';
+
+    if (mode === 'numbers') {
+      const raw = String(params?.countText ?? '').trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+      if (!/^\d+$/.test(raw)) {
+        return { ok: false, field: 'count', code: 'ERR_COUNT_INVALID' };
+      }
+      const n = Number(raw);
+      if (n < 2 || n > MAX_STICKS) {
+        return { ok: false, field: 'count', code: 'ERR_COUNT_RANGE', max: MAX_STICKS };
+      }
+      const pool = Array.from({ length: n }, (_, i) => ({
+        id: i,
+        label: String(i + 1),
+        isNumber: true
+      }));
+      return { ok: true, mode, pool };
+    }
+
+    const lines = String(params?.listText ?? '').split(/\r?\n/);
+    const pool = [];
+    for (let i = 0; i < lines.length; i++) {
+      const text = lines[i].trim();
+      if (!text) continue;
+      pool.push({
+        id: pool.length,
+        label: text,
+        isNumber: false
+      });
+    }
+
+    if (pool.length > MAX_STICKS) {
+      return { ok: false, field: 'list', code: 'ERR_TOO_MANY_STICKS', max: MAX_STICKS, count: pool.length };
+    }
+    if (pool.length < 2) {
+      return { ok: false, field: 'list', code: 'ERR_MIN_TWO_STICKS', count: pool.length };
+    }
+    return { ok: true, mode, pool };
+  }
+
+  function getRemainingSticks(pool, drawnIdSet, noRepeat) {
+    if (!Array.isArray(pool) || pool.length === 0) return [];
+    if (!noRepeat || !drawnIdSet || drawnIdSet.size === 0) return pool.slice();
+    return pool.filter(s => !drawnIdSet.has(s.id));
+  }
+
+  function drawOneStick(pool, drawnIdSet, noRepeat, nextU32) {
+    const candidates = getRemainingSticks(pool, drawnIdSet, noRepeat);
+    if (candidates.length === 0) {
+      return { ok: false, code: 'ERR_CYLINDER_EMPTY' };
+    }
+    const idx = randomBelowInt(candidates.length, nextU32);
+    const stick = candidates[idx];
+    const remainingAfter = noRepeat ? candidates.length - 1 : pool.length;
+    return {
+      ok: true,
+      stick,
+      remainingAfter
+    };
+  }
+
+  function formatHistoryPlain(drawHistory) {
+    if (!Array.isArray(drawHistory) || drawHistory.length === 0) return '';
+    return drawHistory.map((entry, idx) => `${idx + 1}. ${entry.label}`).join('\n');
+  }
+
+  function csvSafeCell(val) {
+    const s = String(val ?? '');
+    const guarded = /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+    if (/[",\r\n]/.test(guarded)) {
+      return '"' + guarded.replace(/"/g, '""') + '"';
+    }
+    return guarded;
+  }
+
+  function formatHistoryCsv(drawHistory, headers = { draw: 'Draw', stick: 'Stick' }) {
+    const lines = [
+      [headers.draw, headers.stick].map(csvSafeCell).join(',')
+    ];
+    for (let i = 0; i < (drawHistory?.length || 0); i++) {
+      lines.push([
+        String(i + 1),
+        csvSafeCell(drawHistory[i].label)
+      ].join(','));
+    }
+    return '\uFEFF' + lines.join('\r\n') + '\r\n';
+  }
+
+  const api = {
+    MAX_STICKS,
+    createCryptoPrng,
+    randomBelowInt,
+    buildStickPool,
+    getRemainingSticks,
+    drawOneStick,
+    formatHistoryPlain,
+    csvSafeCell,
+    formatHistoryCsv
+  };
+
+  root.StickCore = api;
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this);
+</script>
+<script>
+'use strict';
+
+(() => {
+  const el = id => document.getElementById(id);
+  const SVG_NS = 'http://www.w3.org/2000/svg';
+  const langStorageKey = 'pick-a-stick.language';
+  const prefsStorageKey = 'pick-a-stick.prefs';
+
+  // Precomputed stick positions inside cylinder mouth (x, angleDeg, topY)
+  const BUNDLE_LAYOUT = [
+    [68, -11, 38],
+    [130, 11, 40],
+    [77, -7, 34],
+    [121, 7, 35],
+    [86, -4, 31],
+    [113, 4, 32],
+    [94, -1.5, 29],
+    [106, 1.5, 30],
+    [72, -9, 43],
+    [126, 9, 44]
+  ];
+
+  const languageSelect = el('language');
+  const helpDialog = el('helpDialog');
+  const toast = el('toast');
+
+  const poolSummary = el('poolSummary');
+  const undoDrawBtn = el('undoDrawBtn');
+  const refillBtn = el('refillBtn');
+  const sticksBundleGroup = el('sticksBundleGroup');
+  const activeStickGroup = el('activeStickGroup');
+  const drawStepMeta = el('drawStepMeta');
+  const drawnValue = el('drawnValue');
+
+  const emptyCylinderBox = el('emptyCylinderBox');
+  const emptyCylinderMsg = el('emptyCylinderMsg');
+  const quickRefillBtn = el('quickRefillBtn');
+  const validationMsg = el('validationMsg');
+  const drawBtn = el('drawBtn');
+
+  const drawnTrayWrap = el('drawnTrayWrap');
+  const trayCountBadge = el('trayCountBadge');
+  const drawnHistoryList = el('drawnHistoryList');
+  const manualCopyBox = el('manualCopyBox');
+  const manualCopyArea = el('manualCopyArea');
+  const copyHistoryBtn = el('copyHistoryBtn');
+  const exportCsvBtn = el('exportCsvBtn');
+
+  const controlPanel = document.querySelector('.control-panel');
+  const noRepeatToggle = el('noRepeatToggle');
+  const poolModeGroup = el('poolModeGroup');
+  const modeListBtn = el('modeListBtn');
+  const modeNumbersBtn = el('modeNumbersBtn');
+  const listModePane = el('listModePane');
+  const numbersModePane = el('numbersModePane');
+
+  const sticksInput = el('sticksInput');
+  const stickCountBadge = el('stickCountBadge');
+  const presetGroup = el('presetGroup');
+  const sampleBtns = [el('presetRollCall'), el('presetTopics'), el('presetPrizes')];
+  const clearPoolBtn = el('clearPoolBtn');
+  const undoPoolBtn = el('undoPoolBtn');
+
+  const quickCountGroup = el('quickCountGroup');
+  const quickCountBtns = [el('qCount10'), el('qCount20'), el('qCount30'), el('qCount40'), el('qCount50')];
+  const stickCountInput = el('stickCountInput');
+  const countDec = el('countDec');
+  const countInc = el('countInc');
+
+  let toastTimer = 0;
+  function showToast(message, durationMs = 1800) {
+    if (!toast) return;
+    clearTimeout(toastTimer);
+    toast.textContent = String(message ?? '');
+    if (typeof toast.showPopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      try { toast.showPopover(); } catch {}
+    }
+    toast.classList.add('show');
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+      if (typeof toast.hidePopover === 'function') {
+        try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+      }
+    }, durationMs);
+  }
+
+  let choice = '';
+  try { choice = matchLanguage(new URLSearchParams(location.search).get('lang')) || ''; } catch {}
+  if (!choice) {
+    try { choice = matchLanguage(localStorage.getItem(langStorageKey)) || ''; } catch {}
+  }
+
+  function currentLang() {
+    return choice || detectLanguage(navigator.languages, navigator.language);
+  }
+
+  function T() {
+    return messages[currentLang()] || messages.en;
+  }
+
+  function fmt(template, vars = {}) {
+    return String(template || '').replace(/\{(\w+)\}/g, (_, k) => (vars[k] !== undefined ? String(vars[k]) : `{${k}}`));
+  }
+
+  function normalizeDigits(str) {
+    return String(str ?? '').trim().replace(/[０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xfee0));
+  }
+
+  el('version').textContent = typeof RELEASE === 'string' ? RELEASE : 'v001';
+  languageSelect.add(new Option('', 'auto'));
+  for (const [code, text] of Object.entries(messages)) {
+    languageSelect.add(new Option(text.name, code));
+  }
+
+  let sharedCryptoNext = null;
+  function getCryptoNext() {
+    if (!sharedCryptoNext) sharedCryptoNext = StickCore.createCryptoPrng(globalThis.crypto);
+    return sharedCryptoNext;
+  }
+
+  let poolMode = 'list'; // 'list' | 'numbers'
+  let activeSampleKey = 'rollcall'; // 'rollcall' | 'topics' | 'prizes' | ''
+  let currentPool = [];
+  let drawnIdSet = new Set();
+  let drawHistory = []; // [{ id, label }]
+  let isValidState = true;
+  let poolBackup = null;
+  let riseTimer = 0;
+  let hasUserInteracted = false;
+
+  globalThis.webAppCanReload = () => !hasUserInteracted && poolMode === 'list' && Boolean(activeSampleKey) && drawHistory.length === 0;
+
+  function sampleTextFor(key, langCode) {
+    const t = messages[langCode] || messages.en;
+    const map = {
+      rollcall: t.sampleRollCall,
+      topics: t.sampleTopics,
+      prizes: t.samplePrizes
+    };
+    return map[key] || t.sampleRollCall;
+  }
+
+  function abortActiveRise() {
+    if (riseTimer) {
+      clearTimeout(riseTimer);
+      riseTimer = 0;
+    }
+    activeStickGroup.classList.remove('is-lowered');
+  }
+
+  function setPoolModeUI(mode) {
+    poolMode = mode === 'numbers' ? 'numbers' : 'list';
+    modeListBtn.setAttribute('aria-checked', poolMode === 'list' ? 'true' : 'false');
+    modeNumbersBtn.setAttribute('aria-checked', poolMode === 'numbers' ? 'true' : 'false');
+    listModePane.hidden = poolMode !== 'list';
+    numbersModePane.hidden = poolMode !== 'numbers';
+  }
+
+  function loadSafePrefs() {
+    try {
+      const raw = localStorage.getItem(prefsStorageKey);
+      if (raw) {
+        const p = JSON.parse(raw);
+        if (p && typeof p === 'object') {
+          if (typeof p.noRepeat === 'boolean') noRepeatToggle.checked = p.noRepeat;
+          if (p.mode === 'numbers' || p.mode === 'list') setPoolModeUI(p.mode);
+          if (typeof p.count === 'string' && /^\d+$/.test(p.count)) stickCountInput.value = p.count;
+        }
+      }
+    } catch {}
+    activeSampleKey = 'rollcall';
+    sticksInput.value = sampleTextFor('rollcall', currentLang());
+  }
+
+  function saveSafePrefs() {
+    const normCount = normalizeDigits(stickCountInput.value);
+    try {
+      localStorage.setItem(prefsStorageKey, JSON.stringify({
+        schemaVersion: 1,
+        noRepeat: noRepeatToggle.checked,
+        mode: poolMode,
+        count: /^\d+$/.test(normCount) ? normCount : '30'
+      }));
+    } catch {}
+  }
+
+  function syncChips() {
+    for (const btn of sampleBtns) {
+      btn.classList.toggle('is-active', btn.dataset.sample === activeSampleKey);
+    }
+    const cVal = normalizeDigits(stickCountInput.value);
+    for (const btn of quickCountBtns) {
+      btn.classList.toggle('is-active', btn.dataset.count === cVal);
+    }
+  }
+
+  function renderCylinderBundle(remainingCount, totalCount) {
+    sticksBundleGroup.replaceChildren();
+    if (!isValidState || totalCount <= 0 || remainingCount <= 0) return;
+
+    const cap = Math.min(BUNDLE_LAYOUT.length, totalCount);
+    const visualCount = remainingCount >= totalCount
+      ? cap
+      : Math.max(1, Math.min(cap, Math.round((remainingCount / totalCount) * cap)));
+
+    const frag = document.createDocumentFragment();
+    for (let i = 0; i < visualCount; i++) {
+      const [x, angle, topY] = BUNDLE_LAYOUT[i];
+      const g = document.createElementNS(SVG_NS, 'g');
+      g.setAttribute('transform', `rotate(${angle} ${x + 5} 86)`);
+
+      const body = document.createElementNS(SVG_NS, 'rect');
+      body.setAttribute('x', String(x));
+      body.setAttribute('y', String(topY));
+      body.setAttribute('width', '10');
+      body.setAttribute('height', String(88 - topY));
+      body.setAttribute('rx', '2.6');
+      body.setAttribute('fill', '#e7d5b1');
+      body.setAttribute('stroke', '#916e40');
+      body.setAttribute('stroke-width', '1.1');
+
+      const tip = document.createElementNS(SVG_NS, 'rect');
+      tip.setAttribute('x', String(x));
+      tip.setAttribute('y', String(topY));
+      tip.setAttribute('width', '10');
+      tip.setAttribute('height', '9.5');
+      tip.setAttribute('rx', '2.2');
+      tip.setAttribute('fill', '#a94131');
+
+      g.append(body, tip);
+      frag.append(g);
+    }
+    sticksBundleGroup.append(frag);
+  }
+
+  function renderStageAndHistory() {
+    const t = T();
+    syncChips();
+
+    if (!isValidState || !currentPool.length) {
+      poolSummary.textContent = '—';
+      undoDrawBtn.hidden = true;
+      refillBtn.hidden = true;
+      activeStickGroup.setAttribute('hidden', '');
+      drawStepMeta.textContent = t.readyToDraw;
+      drawnValue.textContent = '—';
+      emptyCylinderBox.hidden = true;
+      drawnTrayWrap.hidden = true;
+      drawBtn.disabled = true;
+      copyHistoryBtn.disabled = true;
+      exportCsvBtn.disabled = true;
+      renderCylinderBundle(0, 0);
+      return;
+    }
+
+    const total = currentPool.length;
+    const noRepeat = noRepeatToggle.checked;
+    const remaining = StickCore.getRemainingSticks(currentPool, drawnIdSet, noRepeat).length;
+
+    poolSummary.textContent = noRepeat
+      ? fmt(t.summaryNoRepeat, { rem: remaining, total })
+      : fmt(t.summaryPutBack, { total });
+
+    const hasHistory = drawHistory.length > 0;
+    undoDrawBtn.hidden = !hasHistory;
+    refillBtn.hidden = !hasHistory;
+    copyHistoryBtn.disabled = !hasHistory;
+    exportCsvBtn.disabled = !hasHistory;
+
+    if (hasHistory) {
+      const latest = drawHistory[drawHistory.length - 1];
+      activeStickGroup.removeAttribute('hidden');
+      drawStepMeta.textContent = fmt(t.drawStepNth, { n: drawHistory.length });
+      drawnValue.textContent = latest.isNumber ? `#${latest.label}` : latest.label;
+    } else {
+      activeStickGroup.setAttribute('hidden', '');
+      drawStepMeta.textContent = t.readyToDraw;
+      drawnValue.textContent = '—';
+    }
+
+    const isEmpty = noRepeat && remaining === 0;
+    emptyCylinderBox.hidden = !isEmpty;
+    if (isEmpty) {
+      emptyCylinderMsg.textContent = fmt(t.emptyCylinderNotice, { total });
+    }
+    drawBtn.disabled = isEmpty;
+
+    renderCylinderBundle(remaining, total);
+
+    // Drawn tray chips
+    drawnHistoryList.replaceChildren();
+    if (!hasHistory) {
+      drawnTrayWrap.hidden = true;
+    } else {
+      drawnTrayWrap.hidden = false;
+      trayCountBadge.textContent = String(drawHistory.length);
+      const frag = document.createDocumentFragment();
+      for (let i = 0; i < drawHistory.length; i++) {
+        const item = drawHistory[i];
+        const li = document.createElement('li');
+        li.className = 'drawn-chip';
+        const num = document.createElement('span');
+        num.className = 'drawn-chip-num';
+        num.dir = 'ltr';
+        num.textContent = `#${i + 1}`;
+        const lbl = document.createElement('span');
+        lbl.className = 'drawn-chip-label';
+        lbl.textContent = item.label;
+        li.append(num, lbl);
+        frag.append(li);
+      }
+      drawnHistoryList.append(frag);
+    }
+  }
+
+  function resetDrawSessionAndValidate() {
+    abortActiveRise();
+    drawnIdSet.clear();
+    drawHistory = [];
+    manualCopyBox.hidden = true;
+
+    const t = T();
+    sticksInput.removeAttribute('aria-invalid');
+    stickCountInput.removeAttribute('aria-invalid');
+
+    const res = StickCore.buildStickPool({
+      mode: poolMode,
+      listText: sticksInput.value,
+      countText: stickCountInput.value
+    });
+
+    if (poolMode === 'list') {
+      const countVal = res.ok ? res.pool.length : (res.count || 0);
+      stickCountBadge.textContent = fmt(t.stickBadge, { n: countVal });
+    }
+
+    if (!res.ok) {
+      isValidState = false;
+      currentPool = [];
+      if (res.field === 'list') sticksInput.setAttribute('aria-invalid', 'true');
+      if (res.field === 'count') stickCountInput.setAttribute('aria-invalid', 'true');
+
+      if (res.code === 'ERR_TOO_MANY_STICKS' || res.code === 'ERR_COUNT_RANGE') {
+        validationMsg.textContent = fmt(t.errStickRange, { max: res.max });
+      } else if (res.code === 'ERR_COUNT_INVALID') {
+        validationMsg.textContent = t.errCountInvalid;
+      } else {
+        validationMsg.textContent = t.errMinTwoSticks;
+      }
+      validationMsg.hidden = false;
+      renderStageAndHistory();
+      return false;
+    }
+
+    isValidState = true;
+    currentPool = res.pool;
+    validationMsg.hidden = true;
+    validationMsg.textContent = '';
+    renderStageAndHistory();
+    return true;
+  }
+
+  function performDraw() {
+    if (!isValidState || !currentPool.length) return;
+    abortActiveRise();
+    hasUserInteracted = true;
+    manualCopyBox.hidden = true;
+
+    const noRepeat = noRepeatToggle.checked;
+    let res;
+    try {
+      res = StickCore.drawOneStick(currentPool, drawnIdSet, noRepeat, getCryptoNext());
+    } catch (err) {
+      if (err && err.code === 'ERR_NO_WEB_CRYPTO') {
+        validationMsg.textContent = T().errNoCrypto;
+        validationMsg.hidden = false;
+      }
+      return;
+    }
+
+    if (!res.ok) {
+      renderStageAndHistory();
+      return;
+    }
+
+    if (noRepeat) {
+      drawnIdSet.add(res.stick.id);
+    }
+    drawHistory.push(res.stick);
+    renderStageAndHistory();
+
+    // Subtle tactile rise motion (skipped automatically under prefers-reduced-motion)
+    const reduceMotion = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!reduceMotion) {
+      activeStickGroup.classList.add('is-lowered');
+      void activeStickGroup.getBoundingClientRect();
+      activeStickGroup.classList.remove('is-lowered');
+    }
+  }
+
+  function refillCylinder() {
+    abortActiveRise();
+    drawnIdSet.clear();
+    drawHistory = [];
+    manualCopyBox.hidden = true;
+    renderStageAndHistory();
+  }
+
+  function undoLastDraw() {
+    if (!drawHistory.length) return;
+    abortActiveRise();
+    hasUserInteracted = true;
+    const popped = drawHistory.pop();
+    if (noRepeatToggle.checked && popped) {
+      // Rebuild drawnIdSet from remaining drawHistory in case put-back mode was toggled earlier
+      drawnIdSet = new Set(drawHistory.map(s => s.id));
+    }
+    renderStageAndHistory();
+  }
+
+  // R151 / R189 / R259: Three-tier honest clipboard helper
+  let activeCopySeq = 0;
+  async function copyTextHonest(textToCopy, successMsg) {
+    const t = T();
+    const str = String(textToCopy ?? '');
+    if (!str) return false;
+    const mySeq = ++activeCopySeq;
+
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      try {
+        await navigator.clipboard.writeText(str);
+        if (mySeq !== activeCopySeq) return false;
+        manualCopyBox.hidden = true;
+        showToast(successMsg || t.copiedToast);
+        return true;
+      } catch {
+        if (mySeq !== activeCopySeq) return false;
+      }
+    }
+
+    const prevFocus = document.activeElement;
+    let execOk = false;
+    try {
+      const area = document.createElement('textarea');
+      area.value = str;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.top = '0';
+      area.style.left = '0';
+      area.style.opacity = '0';
+      document.body.append(area);
+      area.focus();
+      area.select();
+      area.setSelectionRange(0, area.value.length);
+      execOk = document.execCommand('copy') === true;
+      area.remove();
+      if (prevFocus && typeof prevFocus.focus === 'function') {
+        try { prevFocus.focus(); } catch {}
+      }
+    } catch {
+      execOk = false;
+    }
+
+    if (mySeq !== activeCopySeq) return false;
+    if (execOk) {
+      manualCopyBox.hidden = true;
+      showToast(successMsg || t.copiedToast);
+      return true;
+    }
+
+    manualCopyArea.value = str;
+    manualCopyBox.hidden = false;
+    try {
+      manualCopyArea.focus();
+      manualCopyArea.select();
+    } catch {}
+    showToast(t.copyFailedToast, 2600);
+    return false;
+  }
+
+  function translate() {
+    const code = currentLang();
+    const t = messages[code] || messages.en;
+    document.documentElement.lang = code;
+    document.documentElement.dir = code === 'ar' ? 'rtl' : 'ltr';
+    document.title = t.appName;
+
+    const appleTitle = document.querySelector('meta[name="apple-mobile-web-app-title"]');
+    if (appleTitle) appleTitle.setAttribute('content', t.shortName || t.appName);
+
+    const manifestLink = el('manifestLink');
+    if (manifestLink && location.protocol !== 'file:') {
+      manifestLink.setAttribute('href', code === 'en' ? './manifest.webmanifest' : `./manifest-${code}.webmanifest`);
+    }
+
+    languageSelect.options[0].textContent = t.auto;
+    languageSelect.value = choice || 'auto';
+
+    el('language').setAttribute('aria-label', t.language);
+    el('help').setAttribute('aria-label', t.help);
+    el('close').setAttribute('aria-label', t.close);
+    el('share').setAttribute('aria-label', t.share);
+    if (controlPanel && t.settingsAria) controlPanel.setAttribute('aria-label', t.settingsAria);
+    if (poolModeGroup && t.poolModeAria) poolModeGroup.setAttribute('aria-label', t.poolModeAria);
+    if (presetGroup && t.presetGroupAria) presetGroup.setAttribute('aria-label', t.presetGroupAria);
+    if (quickCountGroup && t.quickCountsAria) quickCountGroup.setAttribute('aria-label', t.quickCountsAria);
+    if (countDec && t.decCountAria) countDec.setAttribute('aria-label', t.decCountAria);
+    if (countInc && t.incCountAria) countInc.setAttribute('aria-label', t.incCountAria);
+
+    for (const node of document.querySelectorAll('[data-text]')) {
+      const key = node.dataset.text;
+      if (t[key]) node.textContent = t[key];
+    }
+
+    // R257: Only replace sample list when user hasn't entered custom items or drawn yet
+    if (poolMode === 'list' && activeSampleKey && drawHistory.length === 0) {
+      sticksInput.value = sampleTextFor(activeSampleKey, code);
+      resetDrawSessionAndValidate();
+    } else if (currentPool.length === 0 && !hasUserInteracted) {
+      resetDrawSessionAndValidate();
+    } else {
+      if (poolMode === 'list' && isValidState) {
+        stickCountBadge.textContent = fmt(t.stickBadge, { n: currentPool.length });
+      }
+      renderStageAndHistory();
+    }
+
+    const moreApps = el('moreApps');
+    if (moreApps) moreApps.setAttribute('aria-label', t.moreAppsAria);
+    const fb = el('feedback');
+    if (fb && location.protocol !== 'file:') {
+      const ver = typeof RELEASE === 'string' ? RELEASE : '';
+      const params = new URLSearchParams({ app: 'pick-a-stick', v: ver, lang: code });
+      fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+    }
+  }
+
+  languageSelect.onchange = () => {
+    choice = matchLanguage(languageSelect.value) || '';
+    try {
+      if (choice) localStorage.setItem(langStorageKey, choice);
+      else localStorage.removeItem(langStorageKey);
+    } catch {}
+    if (location.protocol !== 'file:') {
+      const url = new URL(location.href);
+      url.searchParams.delete('lang');
+      history.replaceState(null, '', url);
+    }
+    translate();
+  };
+
+  window.addEventListener('languagechange', () => {
+    if (!choice) translate();
+  });
+
+  el('help').onclick = () => helpDialog.showModal();
+
+  // R053 / R242 / R259: Share clean URL without leaking private names
+  el('share').onclick = async () => {
+    const t = T();
     const url = /^https?:$/.test(location.protocol) ? location.origin + location.pathname : '';
-    const title = document.title;
-    const summary = url ? `${title} — ${url}` : title;
+    const summary = isValidState && currentPool.length
+      ? `${t.appName} (${fmt(t.stickBadge, { n: currentPool.length })})`
+      : t.appName;
     if (typeof navigator.share === 'function') {
       try {
-        await navigator.share(url ? { title, text: title, url } : { title, text: title });
+        await navigator.share(url ? { title: t.appName, text: summary, url } : { title: t.appName, text: summary });
         return;
       } catch (err) {
         if (err && err.name === 'AbortError') return;
       }
     }
-    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
-      try {
-        await navigator.clipboard.writeText(summary);
-        showToast(t.shareCopied);
-        return;
-      } catch {}
-    }
-    try {
-      const area = document.createElement('textarea');
-      area.value = summary;
-      area.setAttribute('readonly', '');
-      area.style.position = 'fixed';
-      area.style.opacity = '0';
-      document.body.append(area);
-      area.select();
-      const ok = document.execCommand('copy');
-      area.remove();
-      showToast(ok ? t.shareCopied : t.shareFailed);
-    } catch {
-      showToast(t.shareFailed);
-    }
+    await copyTextHonest(url ? `${summary}\n${url}` : summary, t.shareCopied);
   };
-}
-translate();
 
-// Replace this demo with the actual tool.
-let count = 0;
-globalThis.webAppCanReload = () => count === 0;
-const show = n => { count = n; el('value').textContent = String(n); };
-el('add').onclick = () => show(count + 1);
-el('subtract').onclick = () => show(count - 1);
-el('reset').onclick = () => show(0);
+  drawBtn.onclick = () => performDraw();
+  undoDrawBtn.onclick = () => undoLastDraw();
+  refillBtn.onclick = () => {
+    hasUserInteracted = true;
+    refillCylinder();
+  };
+  quickRefillBtn.onclick = () => {
+    hasUserInteracted = true;
+    refillCylinder();
+  };
+
+  copyHistoryBtn.onclick = () => {
+    if (!drawHistory.length) return;
+    copyTextHonest(StickCore.formatHistoryPlain(drawHistory));
+  };
+
+  exportCsvBtn.onclick = () => {
+    if (!drawHistory.length) return;
+    const t = T();
+    const csv = StickCore.formatHistoryCsv(drawHistory, {
+      draw: t.csvDrawOrder,
+      stick: t.csvStick
+    });
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `drawn-sticks-${drawHistory.length}.csv`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+    showToast(t.exportedCsvToast);
+  };
+
+  noRepeatToggle.onchange = () => {
+    hasUserInteracted = true;
+    saveSafePrefs();
+    if (!noRepeatToggle.checked) {
+      drawnIdSet.clear();
+    } else {
+      drawnIdSet = new Set(drawHistory.map(s => s.id));
+    }
+    renderStageAndHistory();
+  };
+
+  for (const btn of [modeListBtn, modeNumbersBtn]) {
+    btn.onclick = () => {
+      if (btn.dataset.mode === poolMode) return;
+      hasUserInteracted = true;
+      setPoolModeUI(btn.dataset.mode);
+      saveSafePrefs();
+      resetDrawSessionAndValidate();
+    };
+  }
+
+  for (const btn of sampleBtns) {
+    btn.onclick = () => {
+      hasUserInteracted = true;
+      if (!activeSampleKey && sticksInput.value.trim()) {
+        poolBackup = { text: sticksInput.value, sampleKey: '' };
+        undoPoolBtn.hidden = false;
+      } else {
+        poolBackup = null;
+        undoPoolBtn.hidden = true;
+      }
+      activeSampleKey = btn.dataset.sample;
+      sticksInput.value = sampleTextFor(activeSampleKey, currentLang());
+      resetDrawSessionAndValidate();
+    };
+  }
+
+  sticksInput.addEventListener('input', () => {
+    hasUserInteracted = true;
+    activeSampleKey = '';
+    poolBackup = null;
+    undoPoolBtn.hidden = true;
+    resetDrawSessionAndValidate();
+  });
+
+  clearPoolBtn.onclick = () => {
+    if (!sticksInput.value.trim()) return;
+    hasUserInteracted = true;
+    poolBackup = { text: sticksInput.value, sampleKey: activeSampleKey };
+    activeSampleKey = '';
+    sticksInput.value = '';
+    undoPoolBtn.hidden = false;
+    resetDrawSessionAndValidate();
+  };
+
+  undoPoolBtn.onclick = () => {
+    if (!poolBackup) return;
+    sticksInput.value = poolBackup.text;
+    activeSampleKey = poolBackup.sampleKey;
+    poolBackup = null;
+    undoPoolBtn.hidden = true;
+    resetDrawSessionAndValidate();
+  };
+
+  for (const btn of quickCountBtns) {
+    btn.onclick = () => {
+      hasUserInteracted = true;
+      stickCountInput.value = btn.dataset.count;
+      saveSafePrefs();
+      resetDrawSessionAndValidate();
+    };
+  }
+
+  function stepCount(delta) {
+    hasUserInteracted = true;
+    const norm = normalizeDigits(stickCountInput.value);
+    const cur = /^\d+$/.test(norm) ? Number(norm) : 30;
+    const next = Math.min(StickCore.MAX_STICKS, Math.max(2, cur + delta));
+    stickCountInput.value = String(next);
+    saveSafePrefs();
+    resetDrawSessionAndValidate();
+  }
+
+  countDec.onclick = () => stepCount(-1);
+  countInc.onclick = () => stepCount(1);
+
+  stickCountInput.addEventListener('input', () => {
+    hasUserInteracted = true;
+    saveSafePrefs();
+    resetDrawSessionAndValidate();
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key !== ' ' || e.repeat) return;
+    if (helpDialog && helpDialog.open) return;
+    const active = document.activeElement;
+    if (active && /^(INPUT|TEXTAREA|SELECT|BUTTON|SUMMARY|A)$/.test(active.tagName)) return;
+    e.preventDefault();
+    if (!drawBtn.disabled) performDraw();
+  });
+
+  loadSafePrefs();
+  translate();
+})();
 </script>
 </body>
 </html>

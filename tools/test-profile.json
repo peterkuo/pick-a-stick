@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "status": "draft",
+  "status": "confirmed",
   "device": "general",
   "checkedVersion": "v001",
   "sources": [
@@ -9,17 +9,27 @@
       "kind": "approved",
       "source": "webapp-kit/design.md",
       "section": "適用範圍與裝置優先順序",
-      "scope": "一般全裝置工具的共同起點",
-      "reason": "依實際用途確認輸入與支援範圍",
+      "scope": "全裝置通用工具（手機、平板、桌機瀏覽器與離線單檔）",
+      "reason": "支援觸控單手逐支抽籤、復原上一抽與桌面空白鍵連抽",
       "version": "R219 r3"
+    },
+    {
+      "id": "stick-spec",
+      "kind": "approved",
+      "source": "docs/KNOWLEDGE.md",
+      "section": "真人定案摘要與代號",
+      "scope": "竹籤筒逐支抽籤、抽後不放回／放回雙模式、文字名單籤與 1..N 號碼籤、抽完首屏一鍵重裝與匯出邊界",
+      "reason": "依雙人會診定案與 decision-wheel 扇形轉盤及 list-shuffle 全員排序明確分工",
+      "version": "v001"
     }
   ],
   "tasks": [
     {
-      "id": "main",
-      "name": "完成一次主要操作",
+      "id": "draw-sticks-one-by-one",
+      "name": "從竹籤筒逐支公平抽出項目，支援抽後不放回、單步復原與抽完首屏重裝",
       "sources": [
-        "devices"
+        "devices",
+        "stick-spec"
       ],
       "environments": [
         {
@@ -36,10 +46,10 @@
             "sample": [390, 844],
             "max": [1024, 1366]
           },
-          "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "行動直向操作"
+          "dpr": [1, 3],
+          "minimum": "首屏可見竹籤筒視覺、當次抽出籤卡、剩餘支數與抽一支籤主按鈕，抽完時同面板提供一鍵放回",
+          "fallback": "已抽出紀錄超過高度時於托盤內捲動且保留複製功能",
+          "reason": "課堂走動點名與手機主持摸彩"
         },
         {
           "id": "landscape",
@@ -56,9 +66,9 @@
             "max": [1366, 1024]
           },
           "dpr": [1],
-          "minimum": "可觸控並讀到結果",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "旋轉後仍可完成操作"
+          "minimum": "橫向緊湊雙欄首屏同時呈現竹籤筒、抽出結果卡與主抽籤按鈕且不裁切",
+          "fallback": "維持完整重裝與切換模式操作",
+          "reason": "平板與橫向手機講台抽籤"
         },
         {
           "id": "desktop",
@@ -76,9 +86,58 @@
             "max": [1920, 1080]
           },
           "dpr": [1],
-          "minimum": "可用滑鼠或鍵盤操作",
-          "fallback": "保留可讀內容及可用操作",
-          "reason": "桌面與分割視窗"
+          "minimum": "左右雙欄一屏同時呈現竹籤筒抽籤舞台與右側名單／號碼籤設定，支援空白鍵抽籤",
+          "fallback": "窄視窗自動退為單欄零水平溢位",
+          "reason": "教室投影幕與會議問答抽題"
+        }
+      ]
+    },
+    {
+      "id": "switch-number-pool-and-export",
+      "name": "免打字切換 1..N 號碼籤或文字名單籤，並複製已抽出次序或匯出 CSV",
+      "sources": [
+        "devices",
+        "stick-spec"
+      ],
+      "environments": [
+        {
+          "id": "phone",
+          "level": "primary",
+          "mobile": true,
+          "inputs": [
+            "touch"
+          ],
+          "hardware": [],
+          "orientation": "portrait",
+          "css": {
+            "min": [360, 740],
+            "sample": [390, 844],
+            "max": [1024, 1366]
+          },
+          "dpr": [1, 3],
+          "minimum": "單手可切換號碼籤 1..N 與快捷支數，自動複製受阻時退回手動全選文字框",
+          "fallback": "清空或誤點範例覆寫自訂名單時皆可一鍵復原",
+          "reason": "按座號抽籤免輸入姓名"
+        },
+        {
+          "id": "desktop",
+          "level": "primary",
+          "mobile": false,
+          "inputs": [
+            "mouse",
+            "keyboard"
+          ],
+          "hardware": [],
+          "orientation": "any",
+          "css": {
+            "min": [640, 480],
+            "sample": [1280, 800],
+            "max": [1920, 1080]
+          },
+          "dpr": [1],
+          "minimum": "修改籤池立即重設舊抽出狀態防範例混入，並匯出含 UTF-8 BOM 與公式防護之 CSV",
+          "fallback": "離線單檔 HTML 完整具備所有抽籤與匯出能力",
+          "reason": "摸彩得獎次序留存歸檔"
         }
       ]
     }
