@@ -894,6 +894,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere; font-size: 0.82rem; }
     <p class="guide-intro" data-text="guideIntro">Draws sticks one by one locally using unbiased Web Crypto rejection sampling, supporting without-replacement classroom roll calls, undo, and numbered pools.</p>
     <p data-text="fixedVersion"></p>
     <footer>
+      <p class="help-share-row"><button type="button" id="helpShareApp" class="help-share-app" data-text="shareApp">Share this app</button></p>
       <p data-text="author"></p>
       <div class="footer-links">
         <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
@@ -924,7 +925,7 @@ SOFTWARE.</pre></details>
   </dialog>
   <div id="toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1009,7 +1010,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API is unavailable in this browser.",
     "sampleRollCall": "Alex\nMaya\nLiam\nSofia\nNoah\nEmma\nEthan\nOlivia\nLucas\nChloe\nMason\nAva",
     "sampleTopics": "Explain caching trade-offs\nWalk through error handling\nCompare SQL vs document stores\nDemo offline fallback\nReview accessibility contrast\nSummarize security model",
-    "samplePrizes": "Coffee voucher\nExtra break pass\nDesk plant\nNotebook set\nFront-row seat\nFirst pick tomorrow"
+    "samplePrizes": "Coffee voucher\nExtra break pass\nDesk plant\nNotebook set\nFront-row seat\nFirst pick tomorrow",
+    "shareApp": "Share this app"
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1090,7 +1092,8 @@ const messages = {
     "errNoCrypto": "此瀏覽器環境無法使用 Web Crypto 安全亂數。",
     "sampleRollCall": "陳怡君\n林哲瑋\n張雅婷\n王柏翰\n李佳穎\n黃冠宇\n吳詩涵\n劉宗翰\n蔡宇軒\n鄭詠晴\n楊子軒\n許雅筑",
     "sampleTopics": "說明離線快取策略取捨\n示範錯誤邊界防護機制\n比較兩種資料結構複雜度\n檢視無障礙鍵盤導覽\n分析資安最小權限原則\n總結本週實驗觀察",
-    "samplePrizes": "精品咖啡兌換券\n免值日生一次券\n桌上療癒小盆栽\n精裝方格筆記本\n自選座位優先權\n下午茶點心任選"
+    "samplePrizes": "精品咖啡兌換券\n免值日生一次券\n桌上療癒小盆栽\n精裝方格筆記本\n自選座位優先權\n下午茶點心任選",
+    "shareApp": "分享這個 App"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -1171,7 +1174,8 @@ const messages = {
     "errNoCrypto": "当前浏览器环境不支持 Web Crypto 安全随机数。",
     "sampleRollCall": "陈明\n林雪\n张浩\n王芳\n李强\n赵敏\n刘洋\n周婷\n吴磊\n郑洁\n孙宇\n朱琳",
     "sampleTopics": "阐述缓存一致性取舍\n演示异常恢复流程\n对比索引查询复杂度\n检查键盘无障碍导航\n总结最小权限设计\n复盘本周实验结论",
-    "samplePrizes": "精品咖啡兑换券\n免值日一次卡\n桌面绿植盆栽\n方格笔记本套装\n优先选座卡\n下午茶甜点券"
+    "samplePrizes": "精品咖啡兑换券\n免值日一次卡\n桌面绿植盆栽\n方格笔记本套装\n优先选座卡\n下午茶甜点券",
+    "shareApp": "分享这个 App"
   },
   "ja": {
     "name": "日本語",
@@ -1252,7 +1256,8 @@ const messages = {
     "errNoCrypto": "このブラウザでは Web Crypto API を利用できません。",
     "sampleRollCall": "佐藤 健太\n鈴木 美咲\n高橋 翔\n田中 陽菜\n伊藤 大輔\n渡辺 結衣\n山本 蓮\n中村 葵\n小林 湊\n加藤 凛\n吉田 悠真\n山田 さくら",
     "sampleTopics": "キャッシュ設計のトレードオフ\nエラー処理の工夫\nデータ構造の比較\nオフライン動作の検証\nアクセシビリティ確認\n今週の振り返り発表",
-    "samplePrizes": "コーヒー引換券\n当番パスチケット\nデスク観葉植物\nノートセット\n席選び優先権\nおやつ引換券"
+    "samplePrizes": "コーヒー引換券\n当番パスチケット\nデスク観葉植物\nノートセット\n席選び優先権\nおやつ引換券",
+    "shareApp": "このアプリを共有"
   },
   "ko": {
     "name": "한국어",
@@ -1333,7 +1338,8 @@ const messages = {
     "errNoCrypto": "이 브라우저에서 Web Crypto API를 사용할 수 없습니다.",
     "sampleRollCall": "김민준\n이서연\n박도윤\n최지우\n정하준\n강서윤\n조시우\n윤하은\n장예준\n임수아\n한지호\n오지유",
     "sampleTopics": "캐시 전략 장단점 설명\n오류 처리 흐름 시연\n데이터 구조 성능 비교\n오프라인 동작 점검\n접근성 대비 확인\n이번 주 핵심 요약",
-    "samplePrizes": "커피 쿠폰\n당번 면제권\n책상 미니 화분\n노트 세트\n자리 우선 선택권\n간식 교환권"
+    "samplePrizes": "커피 쿠폰\n당번 면제권\n책상 미니 화분\n노트 세트\n자리 우선 선택권\n간식 교환권",
+    "shareApp": "이 앱 공유하기"
   },
   "es": {
     "name": "Español",
@@ -1414,7 +1420,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API no disponible.",
     "sampleRollCall": "Lucía\nMateo\nSofía\nMartín\nValeria\nHugo\nPaula\nDaniel\nElena\nPablo\nCarmen\nDiego",
     "sampleTopics": "Explicar caché local\nRevisar manejo de errores\nComparar estructuras de datos\nProbar modo sin conexión\nVerificar contraste visual\nResumir aprendizajes",
-    "samplePrizes": "Vale de café\nPase libre de turno\nPlanta de escritorio\nCuaderno nuevo\nAsiento a elección\nMerienda gratis"
+    "samplePrizes": "Vale de café\nPase libre de turno\nPlanta de escritorio\nCuaderno nuevo\nAsiento a elección\nMerienda gratis",
+    "shareApp": "Compartir esta app"
   },
   "pt": {
     "name": "Português",
@@ -1495,7 +1502,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API indisponível.",
     "sampleRollCall": "Lucas\nMariana\nGabriel\nBeatriz\nRafael\nJúlia\nPedro\nLarissa\nMatheus\nCamila\nBruno\nHelena",
     "sampleTopics": "Explicar estratégia de cache\nDemonstrar tratamento de erros\nComparar estruturas de dados\nTestar modo offline\nRevisar acessibilidade\nResumir resultados",
-    "samplePrizes": "Vale-café\nFolga da escala\nPlanta de mesa\nKit de cadernos\nLugar preferencial\nLanche da tarde"
+    "samplePrizes": "Vale-café\nFolga da escala\nPlanta de mesa\nKit de cadernos\nLugar preferencial\nLanche da tarde",
+    "shareApp": "Compartilhar este app"
   },
   "fr": {
     "name": "Français",
@@ -1576,7 +1584,8 @@ const messages = {
     "errNoCrypto": "L’API Web Crypto n’est pas disponible.",
     "sampleRollCall": "Camille\nLéo\nManon\nHugo\nChloé\nGabriel\nInès\nLucas\nLéa\nNathan\nClara\nLouis",
     "sampleTopics": "Expliquer le cache local\nMontrer la gestion d’erreurs\nComparer deux structures\nTester le mode hors ligne\nVérifier l’accessibilité\nRésumer la séance",
-    "samplePrizes": "Bon café\nJoker corvée\nPlante de bureau\nCarnet quadrillé\nPlace au choix\nPause gourmande"
+    "samplePrizes": "Bon café\nJoker corvée\nPlante de bureau\nCarnet quadrillé\nPlace au choix\nPause gourmande",
+    "shareApp": "Partager cette app"
   },
   "de": {
     "name": "Deutsch",
@@ -1657,7 +1666,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API ist nicht verfügbar.",
     "sampleRollCall": "Lukas\nHannah\nLeon\nMia\nPaul\nEmilia\nJonas\nLina\nFelix\nMarie\nElias\nLena",
     "sampleTopics": "Cache-Abwägung erklären\nFehlerbehandlung zeigen\nDatenstrukturen vergleichen\nOffline-Modus prüfen\nKontrast & Barrierefreiheit\nErgebnisse zusammenfassen",
-    "samplePrizes": "Kaffeegutschein\nDienstfrei-Karte\nTischpflanze\nNotizbuch-Set\nWunschplatz\nSnack-Auswahl"
+    "samplePrizes": "Kaffeegutschein\nDienstfrei-Karte\nTischpflanze\nNotizbuch-Set\nWunschplatz\nSnack-Auswahl",
+    "shareApp": "Diese App teilen"
   },
   "it": {
     "name": "Italiano",
@@ -1738,7 +1748,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API non disponibile.",
     "sampleRollCall": "Marco\nGiulia\nLorenzo\nSofia\nMatteo\nAlice\nAndrea\nChiara\nLeonardo\nMartina\nTommaso\nSara",
     "sampleTopics": "Spiegare la cache locale\nGestione degli errori\nConfronto strutture dati\nTest modalità offline\nVerifica accessibilità\nSintesi della settimana",
-    "samplePrizes": "Buono caffè\nPass turno libero\nPiantina da scrivania\nSet taccuini\nPosto a scelta\nPausa merenda"
+    "samplePrizes": "Buono caffè\nPass turno libero\nPiantina da scrivania\nSet taccuini\nPosto a scelta\nPausa merenda",
+    "shareApp": "Condividi questa app"
   },
   "ru": {
     "name": "Русский",
@@ -1819,7 +1830,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API недоступен.",
     "sampleRollCall": "Алексей\nМария\nДмитрий\nАнна\nИван\nЕлена\nМаксим\nОльга\nАртём\nНаталья\nКирилл\nДарья",
     "sampleTopics": "Стратегии кэширования\nОбработка ошибок\nСравнение структур данных\nПроверка офлайн-режима\nДоступность интерфейса\nИтоги спринта",
-    "samplePrizes": "Купон на кофе\nПропуск дежурства\nРастение на стол\nНабор блокнотов\nВыбор места\nСладкий приз"
+    "samplePrizes": "Купон на кофе\nПропуск дежурства\nРастение на стол\nНабор блокнотов\nВыбор места\nСладкий приз",
+    "shareApp": "Поделиться приложением"
   },
   "tr": {
     "name": "Türkçe",
@@ -1900,7 +1912,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API kullanılamıyor.",
     "sampleRollCall": "Emre\nZeynep\nKerem\nElif\nMert\nDefne\nCan\nSelin\nBurak\nEce\nArda\nDeniz",
     "sampleTopics": "Önbellek ödünleşimleri\nHata yönetimi akışı\nVeri yapıları karşılaştırması\nÇevrimdışı mod testi\nErişilebilirlik kontrolü\nHaftalık özet",
-    "samplePrizes": "Kahve kuponu\nNöbet muafiyeti\nMasa bitkisi\nDefter seti\nÖn sıra hakkı\nAtıştırmalık paketi"
+    "samplePrizes": "Kahve kuponu\nNöbet muafiyeti\nMasa bitkisi\nDefter seti\nÖn sıra hakkı\nAtıştırmalık paketi",
+    "shareApp": "Bu uygulamayı paylaş"
   },
   "ar": {
     "name": "العربية",
@@ -1981,7 +1994,8 @@ const messages = {
     "errNoCrypto": "واجهة Web Crypto غير متوفرة.",
     "sampleRollCall": "أحمد\nسارة\nعمر\nليلى\nيوسف\nنور\nكريم\nمريم\nطارق\nرانيا\nزياد\nهدى",
     "sampleTopics": "شرح استراتيجية التخزين المؤقت\nمعالجة الأخطاء\nمقارنة هياكل البيانات\nاختبار العمل دون اتصال\nمراجعة التباين والوصول\nملخص نتائج الأسبوع",
-    "samplePrizes": "قسيمة قهوة\nإعفاء من المناوبة\nنبتة مكتب\nمجموعة دفاتر\nاختيار المقعد أولًا\nوجبة خفيفة"
+    "samplePrizes": "قسيمة قهوة\nإعفاء من المناوبة\nنبتة مكتب\nمجموعة دفاتر\nاختيار المقعد أولًا\nوجبة خفيفة",
+    "shareApp": "شارك هذا التطبيق"
   },
   "hi": {
     "name": "हिन्दी",
@@ -2062,7 +2076,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API उपलब्ध नहीं है।",
     "sampleRollCall": "आरव\nअनन्या\nविहान\nदिया\nआदित्य\nकाव्या\nरोहन\nप्रिया\nअर्जुन\nनेहा\nकबीर\nमीरा",
     "sampleTopics": "कैशिंग ट्रेड-ऑफ़ समझाएँ\nएरर हैंडलिंग दिखाएँ\nडेटा स्ट्रक्चर तुलना\nऑफ़लाइन मोड परीक्षण\nएक्सेसिबिलिटी जाँच\nसप्ताह का सारांश",
-    "samplePrizes": "कॉफ़ी वाउचर\nड्यूटी छूट पास\nडेस्क पौधा\nनोटबुक सेट\nपसंदीदा सीट\nस्नैक कूपन"
+    "samplePrizes": "कॉफ़ी वाउचर\nड्यूटी छूट पास\nडेस्क पौधा\nनोटबुक सेट\nपसंदीदा सीट\nस्नैक कूपन",
+    "shareApp": "यह ऐप शेयर करें"
   },
   "bn": {
     "name": "বাংলা",
@@ -2143,7 +2158,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API উপলব্ধ নয়।",
     "sampleRollCall": "তানভীর\nনুসরাত\nরাফি\nসাদিয়া\nফারহান\nমিথিলা\nসাকিব\nতাসনিম\nনাবিল\nরাইসা\nআরিফ\nমালিহা",
     "sampleTopics": "ক্যাশিং কৌশল ব্যাখ্যা\nত্রুটি সামলানোর ধাপ\nডেটা স্ট্রাকচার তুলনা\nঅফলাইন মোড যাচাই\nঅ্যাক্সেসিবিলিটি পরীক্ষা\nসাপ্তাহিক সারসংক্ষেপ",
-    "samplePrizes": "কফি ভাউচার\nডিউটি ছুটি পাস\nটেবিল প্ল্যান্ট\nনোটবুক সেট\nপছন্দের আসন\nনাশতা কুপন"
+    "samplePrizes": "কফি ভাউচার\nডিউটি ছুটি পাস\nটেবিল প্ল্যান্ট\nনোটবুক সেট\nপছন্দের আসন\nনাশতা কুপন",
+    "shareApp": "এই অ্যাপটি শেয়ার করুন"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -2224,7 +2240,8 @@ const messages = {
     "errNoCrypto": "Web Crypto API tidak tersedia.",
     "sampleRollCall": "Budi\nSari\nRizky\nPutri\nAndi\nNadia\nFajar\nDewi\nDimas\nCitra\nReza\nAyu",
     "sampleTopics": "Jelaskan strategi cache\nDemo penanganan galat\nBandingkan struktur data\nUji mode luring\nCek kontras aksesibilitas\nRingkasan eksperimen",
-    "samplePrizes": "Kupon kopi\nBebas piket sehari\nTanaman meja\nSet buku catatan\nPilih kursi duluan\nPaket camilan"
+    "samplePrizes": "Kupon kopi\nBebas piket sehari\nTanaman meja\nSet buku catatan\nPilih kursi duluan\nPaket camilan",
+    "shareApp": "Bagikan aplikasi ini"
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -2305,7 +2322,8 @@ const messages = {
     "errNoCrypto": "Trình duyệt không hỗ trợ Web Crypto API.",
     "sampleRollCall": "Minh\nLan\nHoàng\nHương\nTuấn\nLinh\nĐức\nMai\nNam\nThảo\nHải\nNgọc",
     "sampleTopics": "Giải thích bộ nhớ đệm\nXử lý tình huống lỗi\nSo sánh cấu trúc dữ liệu\nKiểm tra chế độ ngoại tuyến\nĐánh giá khả năng truy cập\nTóm tắt bài học tuần",
-    "samplePrizes": "Phiếu cà phê\nMiễn trực nhật 1 lần\nChậu cây để bàn\nBộ sổ tay\nQuyền chọn chỗ ngồi\nPhần bánh trà chiều"
+    "samplePrizes": "Phiếu cà phê\nMiễn trực nhật 1 lần\nChậu cây để bàn\nBộ sổ tay\nQuyền chọn chỗ ngồi\nPhần bánh trà chiều",
+    "shareApp": "Chia sẻ ứng dụng này"
   },
   "th": {
     "name": "ไทย",
@@ -2386,7 +2404,8 @@ const messages = {
     "errNoCrypto": "เบราว์เซอร์นี้ไม่รองรับ Web Crypto API",
     "sampleRollCall": "นนท์\nมายด์\nภูมิ\nแพรว\nต้น\nฟ้า\nกันต์\nพลอย\nเจ\nเนย\nบอส\nออม",
     "sampleTopics": "อธิบายข้อดีข้อเสียของแคช\nสาธิตการจัดการข้อผิดพลาด\nเปรียบเทียบโครงสร้างข้อมูล\nทดสอบการทำงานออฟไลน์\nตรวจความคมชัดและการเข้าถึง\nสรุปผลการทดลองสัปดาห์นี้",
-    "samplePrizes": "คูปองกาแฟ\nบัตรผ่านเวร 1 ครั้ง\nต้นไม้ตั้งโต๊ะ\nชุดสมุดโน้ต\nสิทธิ์เลือกที่นั่งก่อน\nขนมยามบ่าย"
+    "samplePrizes": "คูปองกาแฟ\nบัตรผ่านเวร 1 ครั้ง\nต้นไม้ตั้งโต๊ะ\nชุดสมุดโน้ต\nสิทธิ์เลือกที่นั่งก่อน\nขนมยามบ่าย",
+    "shareApp": "แชร์แอปนี้"
   }
 };
 
@@ -3268,6 +3287,20 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 
   loadSafePrefs();
   translate();
+})();
+
+;(() => {
+  const b = typeof document !== 'undefined' && document.getElementById('helpShareApp');
+  if (!b || b.dataset.boundShareApp) return;
+  b.dataset.boundShareApp = '1';
+  b.addEventListener('click', async () => {
+    const u = (location.protocol === 'http:' || location.protocol === 'https:') ? (location.origin + location.pathname) : location.href;
+    const title = document.title || '';
+    try {
+      if (navigator.share) { await navigator.share({ title, url: u }); return; }
+    } catch (e) { if (e && e.name === 'AbortError') return; }
+    try { await navigator.clipboard.writeText(u); } catch { window.prompt('URL', u); }
+  });
 })();
 </script>
 </body>
